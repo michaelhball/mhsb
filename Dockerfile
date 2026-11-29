@@ -1,41 +1,44 @@
 # syntax=docker/dockerfile:1
 
-# --- Stage 1: compile SCSS -> compiled.css with Dart Sass ---------------------
-FROM node:22-slim AS assets
+# Stage "assets" compiles the SCSS. Only compiled.css leaves this stage, so Node and the npm packages
+# never reach the image that serves the site.
+FROM node:26-slim AS assets
 WORKDIR /build
-COPY app/static/scss ./scss
-RUN npx --yes sass@1.100.0 scss/main.scss compiled.css --no-source-map --style=compressed
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+COPY app/static/scss ./app/static/scss
+RUN mkdir -p app/static/styles && npm run --silent build:css
 
-# --- Stage 2: runtime ---------------------------------------------------------
-FROM python:3.13-slim AS runtime
+# Stage "uv" holds the uv binary under a FROM line, where Dependabot keeps the version current.
+FROM ghcr.io/astral-sh/uv:0.13 AS uv
 
-# Bring in the uv binary for fast, reproducible installs.
-COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /uvx /bin/
-
+# Stage "deps" installs the locked runtime dependencies into /app/.venv. uv stays in this stage.
+FROM python:3.15-slim-trixie AS deps
+COPY --from=uv /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
-    PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1 \
-    PATH="/app/.venv/bin:$PATH" \
-    PYTHONPATH=/app
-
+    UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
-
-# Install runtime dependencies from the lockfile (no dev deps).
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev
+RUN uv sync --locked --no-dev
 
-# Application source.
-COPY . .
+# Stage "runtime" is the image Cloud Run serves: Python, the dependencies, the app and the compiled CSS.
+FROM python:3.15-slim-trixie AS runtime
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app \
+    PATH="/app/.venv/bin:$PATH"
+WORKDIR /app
+COPY --from=deps /app/.venv ./.venv
+COPY gunicorn.conf.py mhsb.py ./
+COPY app ./app
+COPY --from=assets /build/app/static/styles/compiled.css app/static/styles/compiled.css
 
-# Prebuilt CSS from the assets stage (no Sass/libsass needed at runtime).
-COPY --from=assets /build/compiled.css app/static/styles/compiled.css
-
-# Run as a non-root user.
-RUN useradd --create-home --uid 1000 appuser && chown -R appuser:appuser /app
-USER appuser
+# Root owns every file above. The server runs as an unprivileged user that can read the files and cannot
+# change them.
+USER 65532:65532
 
 EXPOSE 8080
 
-# Cloud Run injects $PORT (8080). gunicorn must bind 0.0.0.0 and honour it.
-CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 2 --threads 4 --timeout 30 mhsb:app"]
+# gunicorn.conf.py sets the port, the worker count and the timeout.
+CMD ["gunicorn", "mhsb:app"]
