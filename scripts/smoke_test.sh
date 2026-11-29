@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Check that a running copy of the site serves its pages with the expected status codes and headers.
+#
+#   ./scripts/smoke_test.sh http://127.0.0.1:8080    # a local container
+#   ./scripts/smoke_test.sh https://mhsb.me          # the live site
+#
+# CI runs this script against the built image before a deploy and against the live site after one.
+set -euo pipefail
+
+BASE="${1:?usage: smoke_test.sh <base-url>}"
+BASE="${BASE%/}"
+failures=0
+
+fail() {
+  echo "FAIL  $*"
+  failures=$((failures + 1))
+}
+
+# expect_status <path> <status>
+expect_status() {
+  local path="$1" want="$2" got
+  got="$(curl -sS -o /dev/null --max-time 30 -w '%{http_code}' "$BASE$path" || true)"
+  if [[ "$got" == "$want" ]]; then echo "ok    $path -> $got"; else fail "$path -> $got, expected $want"; fi
+}
+
+# expect_header <path> <header-name> <text the header value must contain>
+expect_header() {
+  local path="$1" name="$2" want="$3" value
+  value="$(curl -sS -o /dev/null --max-time 30 -D - "$BASE$path" | tr -d '\r' \
+    | awk -v name="$name" 'BEGIN { IGNORECASE = 1 } tolower($0) ~ "^" tolower(name) ":" { sub(/^[^:]*: */, ""); print; exit }')"
+  if [[ "$value" == *"$want"* ]]; then
+    echo "ok    $path $name contains \"$want\""
+  else
+    fail "$path $name is \"$value\", expected it to contain \"$want\""
+  fi
+}
+
+# Cloud Run starts the first instance on the first request, so wait for the home page before checking.
+for _ in $(seq 1 30); do
+  if curl -sS -o /dev/null --max-time 10 "$BASE/"; then break; fi
+  sleep 2
+done
+
+expect_status / 200
+expect_status /music 200
+expect_status "/music?tags=house" 200
+expect_status /cv 200
+expect_status /thesis 200
+expect_status /favicon.ico 200
+expect_status /static/styles/compiled.css 200
+expect_status /static/styles/home.css 200
+expect_status /static/images/download.svg 200
+expect_status /static/fonts/Raleway-Bold.ttf 200
+expect_status /does-not-exist 404
+
+expect_header / Content-Security-Policy "default-src 'none'"
+expect_header / Content-Security-Policy "frame-ancestors 'none'"
+expect_header /music Content-Security-Policy "frame-src https://w.soundcloud.com"
+expect_header / Strict-Transport-Security "max-age=63072000"
+expect_header / X-Content-Type-Options "nosniff"
+expect_header / X-Frame-Options "DENY"
+expect_header / Referrer-Policy "strict-origin-when-cross-origin"
+expect_header / Permissions-Policy "camera=()"
+expect_header / Cross-Origin-Opener-Policy "same-origin"
+expect_header /cv Content-Type "application/pdf"
+expect_header /does-not-exist Content-Security-Policy "default-src 'none'"
+
+if [[ "$failures" -gt 0 ]]; then
+  echo "$failures check(s) failed against $BASE"
+  exit 1
+fi
+echo "All checks passed against $BASE"

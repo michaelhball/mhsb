@@ -1,18 +1,32 @@
-# Run `uv run pre-commit install` once to enable. Update revs with
-# `uv run pre-commit autoupdate`.
+# Run `uv run pre-commit install` once to enable the hooks.
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.15 # keep in lockstep with the ruff version in pyproject.toml / CI
+  # Ruff and zizmor run from the project's uv environment, so uv.lock is the only place that sets their versions.
+  - repo: local
     hooks:
       - id: ruff
-        args: [--fix]
+        name: ruff lint
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
       - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: zizmor
+        name: zizmor (audits the GitHub Actions workflows)
+        entry: uv run zizmor --offline
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: end-of-file-fixer
       - id: trailing-whitespace
       - id: check-yaml
       - id: check-toml
+      - id: check-json
       - id: check-added-large-files

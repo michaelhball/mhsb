@@ -1,0 +1,69 @@
+# Dependabot opens pull requests that update the project's dependencies.
+#
+# Version updates: once a week, one pull request per ecosystem below, holding every update that is at
+# least seven days old. The seven-day wait keeps a release that is withdrawn soon after publication
+# out of the project.
+# Security updates: a separate pull request as soon as a vulnerability is published, with no wait.
+# The repository setting "Dependabot security updates" turns these on.
+version: 2
+
+updates:
+  # Python packages (pyproject.toml and uv.lock).
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+
+  # The GitHub Actions that the workflows pin by commit SHA.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Base images in the Dockerfile (Node, uv, Python).
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    groups:
+      docker:
+        patterns: ["*"]
+
+  # Dart Sass and its dependencies (package.json and package-lock.json).
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns: ["*"]
+
+  # Hook repositories in .pre-commit-config.yaml.
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    groups:
+      pre-commit:
+        patterns: ["*"]
