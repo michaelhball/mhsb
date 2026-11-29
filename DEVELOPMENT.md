@@ -98,8 +98,9 @@ builds the Docker image and smoke-tests the running container.
 ## 8. Deployment
 
 The site runs on Google Cloud Run: project `mhsb-prod`, region `europe-west1`, service `mhsb`. The
-service starts no instance while idle and at most two under load. `mhsb.me` and `www.mhsb.me` map to
-the service, and the service's `*.run.app` address is switched off, so the two domains are the only way in.
+service starts no instance while idle and at most two under load. Six custom addresses map to
+the service (see "Custom domains" below), and the service's `*.run.app` address is switched off, so those
+addresses are the only way in.
 A budget on the billing account emails at 50%, 90% and 100% of 5 EUR per month.
 
 ### How a change reaches production
@@ -111,7 +112,7 @@ Every push to `main` runs three jobs in `.github/workflows/ci.yml`:
    filesystem and no privileges, and runs `scripts/smoke_test.sh` against the container.
 3. **Deploy to Cloud Run** runs only on `main` after both jobs pass. The job pushes the image that
    job 2 tested to Artifact Registry, deploys that image by its digest, and runs the smoke test
-   against `https://mhsb.me`.
+   against `https://agiantbunny.com`, including the redirects from the other addresses.
 
 The same workflow runs every Monday, so the site picks up operating-system and Python patches from
 the base images without a commit. GitHub turns scheduled runs off in a public repository after 60
@@ -166,17 +167,29 @@ These settings live on GitHub, not in the repo:
 - Dependabot alerts, Dependabot security updates, secret scanning and push protection are on.
 - Workflows from forks need approval before they run.
 
-### Custom domain
+### Custom domains
 
-`mhsb.me` and `www.mhsb.me` are Cloud Run domain mappings. Google issues and renews the TLS
-certificates. The DNS records live at GoDaddy:
+`agiantbunny.com` is the main address. The app redirects five other addresses to the same path on it:
+`www.agiantbunny.com`, `agiantbunny.me`, `www.agiantbunny.me`, `mhsb.me` and `www.mhsb.me`.
+`CANONICAL_HOST` and `REDIRECT_HOSTS` in `app/config.py` hold the names.
 
-- `@`: four `A` and four `AAAA` records pointing at Google.
+Each of the six addresses is a Cloud Run domain mapping. Google issues and renews the TLS certificates.
+Google creates a mapping only for a domain that the project owner has verified in Google Search
+Console, which takes a `TXT` record with a `google-site-verification=` value on the domain.
+
+DNS records live at Spaceship for the `agiantbunny` domains and at GoDaddy for `mhsb.me`. Each domain has:
+
+- `@`: four `A` and four `AAAA` records pointing at Google, and the `TXT` verification record.
 - `www`: a `CNAME` to `ghs.googlehosted.com.`
-- GoDaddy domain forwarding stays off, because forwarding overrides the records.
+
+GoDaddy domain forwarding stays off, because forwarding overrides the records.
+
+A new address needs a verified domain, a domain mapping (`gcloud beta run domain-mappings create
+--service=mhsb --domain=<name>`), the DNS records above, an entry in `REDIRECT_HOSTS`, and its URL in the
+live smoke test in `.github/workflows/ci.yml`.
 
 ```bash
 gcloud beta run domain-mappings list --region=europe-west1 --project=mhsb-prod
-gcloud beta run domain-mappings describe --domain=mhsb.me --region=europe-west1 --project=mhsb-prod \
+gcloud beta run domain-mappings describe --domain=agiantbunny.com --region=europe-west1 --project=mhsb-prod \
   --format='value(status.resourceRecords)'               # the exact records Google expects
 ```

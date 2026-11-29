@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 # Check that a running copy of the site serves its pages with the expected status codes and headers.
 #
-#   ./scripts/smoke_test.sh http://127.0.0.1:8080    # a local container
-#   ./scripts/smoke_test.sh https://mhsb.me          # the live site
+#   ./scripts/smoke_test.sh http://127.0.0.1:8080       # a local container
+#   ./scripts/smoke_test.sh https://agiantbunny.com     # the live site
+#   ./scripts/smoke_test.sh https://agiantbunny.com https://mhsb.me https://www.mhsb.me
+#
+# Every URL after the first is another address of the site. The script checks that each one redirects to
+# the same path on the first URL.
 #
 # CI runs this script against the built image before a deploy and against the live site after one.
 set -euo pipefail
 
 BASE="${1:?usage: smoke_test.sh <base-url>}"
 BASE="${BASE%/}"
+shift
 failures=0
 
 fail() {
@@ -67,6 +72,21 @@ expect_header / Permissions-Policy "camera=()"
 expect_header / Cross-Origin-Opener-Policy "same-origin"
 expect_header /cv Content-Type "application/pdf"
 expect_header /does-not-exist Content-Security-Policy "default-src 'none'"
+
+# expect_redirect <other-address> <path>
+expect_redirect() {
+  local other="${1%/}" path="$2" got
+  got="$(curl -sS -o /dev/null --max-time 30 -w '%{http_code} %{redirect_url}' "$other$path" || true)"
+  if [[ "$got" == "301 $BASE$path" ]]; then
+    echo "ok    $other$path redirects to $BASE$path"
+  else
+    fail "$other$path -> \"$got\", expected \"301 $BASE$path\""
+  fi
+}
+
+for other in "$@"; do
+  expect_redirect "$other" "/music?tags=house"
+done
 
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures check(s) failed against $BASE"

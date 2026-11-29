@@ -169,5 +169,8 @@ jobs:
             --set-secrets=SECRET_KEY=flask-secret-key:latest \
             --quiet
 
-      - name: Smoke-test the live site
-        run: ./scripts/smoke_test.sh https://mhsb.me
+      - name: Smoke-test the live site and the redirects from its other addresses
+        run: |
+          ./scripts/smoke_test.sh https://agiantbunny.com \
+            https://www.agiantbunny.com https://agiantbunny.me https://www.agiantbunny.me \
+            https://mhsb.me https://www.mhsb.me

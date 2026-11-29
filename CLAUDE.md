@@ -5,7 +5,7 @@ deployment, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## What this is
 
-A small, server-rendered Flask personal site (mhsb.me) — no database, no JS
+A small, server-rendered Flask personal site (agiantbunny.com) — no database, no JS
 framework. `create_app()` in `app/__init__.py` builds the app; routes are in a
 single `main` blueprint (`app/routes.py`); page content (the SoundCloud mixes)
 is a Python list in `app/music.py`; views are Jinja templates in
@@ -33,7 +33,7 @@ docker build -t mhsb:local .               # the production image
 | `app/__init__.py` | `create_app()` factory; error handlers; security headers and the Content-Security-Policy |
 | `app/routes.py` | the `main` blueprint with all routes |
 | `app/music.py` | `MIXES` (site content) and `TAGS` (the tags `/music` accepts) |
-| `app/config.py` | config; `SECRET_KEY` from env, no default |
+| `app/config.py` | config; `SECRET_KEY` from env, no default; the main address and the addresses that redirect to it |
 | `app/static/scss/` | `@use` modules + `main.scss` entry |
 | `package.json`, `package-lock.json` | lock the Dart Sass version; `npm run build:css` |
 | `Dockerfile`, `gunicorn.conf.py` | production image (multi-stage, runs as a non-root user) and server settings |
@@ -94,7 +94,12 @@ docker build -t mhsb:local .               # the production image
   Pass `--configuration=mhsb` on every command for this project; never activate
   it and never run `gcloud config set` without `--configuration=mhsb`.
 - The service has no `*.run.app` address (`--no-default-url`); test against
-  `https://mhsb.me`.
+  `https://agiantbunny.com`.
+- **Addresses:** `agiantbunny.com` is the main address (`CANONICAL_HOST` in
+  `app/config.py`). `www.agiantbunny.com`, `agiantbunny.me`,
+  `www.agiantbunny.me`, `mhsb.me` and `www.mhsb.me` redirect to it
+  (`REDIRECT_HOSTS`). Each of the six is a Cloud Run domain mapping. The
+  `agiantbunny` domains are registered at Spaceship, `mhsb.me` at GoDaddy.
 - The project `mhsb-prod` also hosts an unrelated private app,
   `family-documents` (own service account, bucket, Firestore database, image
   repo). Leave its resources alone.

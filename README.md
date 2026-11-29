@@ -1,6 +1,6 @@
 # mhsb
 
-My personal website & portfolio — live at **[mhsb.me](https://mhsb.me)**.
+My personal website & portfolio — live at **[agiantbunny.com](https://agiantbunny.com)**.
 
 A small, server-rendered [Flask](https://flask.palletsprojects.com/) app: no
 database, no JavaScript framework. Pages are Jinja templates; styling is SCSS

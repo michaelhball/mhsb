@@ -1,7 +1,7 @@
 [project]
 name = "mhsb"
 version = "0.1.0"
-description = "Personal website and portfolio for Michael Ball (mhsb.me)."
+description = "Personal website and portfolio for Michael Ball (agiantbunny.com)."
 readme = "README.md"
 requires-python = ">=3.15"
 license = "MIT"
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://mhsb.me"
+Homepage = "https://agiantbunny.com"
 Repository = "https://github.com/michaelhball/mhsb"
 
 [dependency-groups]

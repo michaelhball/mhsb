@@ -1,8 +1,9 @@
-"""Application factory for the mhsb personal website (mhsb.me)."""
+"""Application factory for the mhsb personal website (agiantbunny.com)."""
 
 import secrets
 
-from flask import Flask, g, render_template, Response
+from flask import Flask, g, redirect, render_template, request, Response
+from werkzeug.wrappers import Response as WerkzeugResponse
 
 from app.config import Config
 from app.routes import bp
@@ -34,6 +35,9 @@ def create_app(config: type[Config] = Config) -> Flask:
     app.register_blueprint(bp)
     _register_error_handlers(app)
     _register_security_headers(app)
+    # Registered after the security headers: Flask runs before-request functions in registration order,
+    # and the header function reads the nonce that the first of them creates.
+    _register_canonical_host_redirect(app)
     return app
 
 
@@ -87,3 +91,15 @@ def _register_security_headers(app: Flask) -> None:
         if response.mimetype == "text/html":
             response.headers.setdefault("Content-Security-Policy", _content_security_policy(g.csp_nonce))
         return response
+
+
+def _register_canonical_host_redirect(app: Flask) -> None:
+    @app.before_request
+    def redirect_to_canonical_host() -> WerkzeugResponse | None:
+        host = request.host.partition(":")[0].lower()
+        if host not in app.config["REDIRECT_HOSTS"]:
+            return None
+        target = f"https://{app.config['CANONICAL_HOST']}{request.path}"
+        if request.query_string:
+            target += "?" + request.query_string.decode("latin-1")
+        return redirect(target, code=301)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create or repair every Google Cloud resource that mhsb.me runs on. Safe to run again at any time:
+# Create or repair every Google Cloud resource that the site (agiantbunny.com) runs on. Safe to run again at any time:
 # each step checks for the resource first, and each grant is a no-op when the grant exists.
 #
 # Run as the personal Google account that owns the project. The script reads the account from
@@ -23,8 +23,8 @@
 #                                   reachable through its custom domains only (no *.run.app address).
 #                                   CI deploys the real image on the next push to main.
 #
-# The custom domains (mhsb.me, www.mhsb.me) are Cloud Run domain mappings plus DNS records at the
-# registrar. DEVELOPMENT.md describes them. This script does not touch them.
+# The custom domains (agiantbunny.com, agiantbunny.me, mhsb.me and the www name of each) are Cloud Run
+# domain mappings plus DNS records at the registrars. DEVELOPMENT.md describes them. This script does not touch them.
 set -euo pipefail
 
 ACCOUNT="${ACCOUNT:?set ACCOUNT to the personal Google account that owns the project}"
@@ -47,7 +47,7 @@ GITHUB_OWNER_ID="${GITHUB_OWNER_ID:-25441387}"
 WORKFLOW_REF="${GITHUB_REPO}/.github/workflows/ci.yml@refs/heads/main"
 
 if [[ "$ACCOUNT" == *merantix.com || "$ACCOUNT" == *vara.ai ]]; then
-  echo "ERROR: '$ACCOUNT' is a work account. mhsb.me belongs to a personal project." >&2
+  echo "ERROR: '$ACCOUNT' is a work account. The site belongs to a personal project." >&2
   exit 1
 fi
 

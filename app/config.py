@@ -10,3 +10,17 @@ import os
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY")
+
+    # Visitors see the site at CANONICAL_HOST. A request that arrives on one of REDIRECT_HOSTS gets a
+    # permanent redirect to the same path on CANONICAL_HOST. A request on any other host, such as
+    # 127.0.0.1 during development, is served as it is.
+    CANONICAL_HOST = "agiantbunny.com"
+    REDIRECT_HOSTS = frozenset(
+        {
+            "www.agiantbunny.com",
+            "agiantbunny.me",
+            "www.agiantbunny.me",
+            "mhsb.me",
+            "www.mhsb.me",
+        }
+    )
