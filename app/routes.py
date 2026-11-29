@@ -33,6 +33,16 @@ def music() -> str:
     return render_template("music.html", mixes=mixes, tags=tags, no_more_tags=len(tags) >= MAX_TAGS)
 
 
+@bp.get("/work")
+def work() -> str:
+    return render_template("work.html")
+
+
+@bp.get("/geo")
+def geo() -> str:
+    return render_template("geo.html")
+
+
 @bp.get("/favicon.ico")
 def favicon() -> ResponseReturnValue:
     # Browsers ask for this path on pages that carry no icon link, such as the PDFs.

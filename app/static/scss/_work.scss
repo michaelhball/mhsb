@@ -1,0 +1,29 @@
+@use 'vars' as *;
+
+.work-list {
+    font-family: Constantia, "Lucida Bright", "Lucidabright", "Lucida Serif", Lucida, "DejaVu Serif", "Bitstream Vera Serif", "Liberation Serif", Georgia, serif;
+    list-style-type: none;
+    margin: 30px 10% 0 10%;
+    padding: 0;
+}
+
+.work-item {
+    margin-bottom: 28px;
+}
+
+.work-item .title {
+    color: $purple;
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.work-item .title:hover,
+.work-item .title:focus {
+    text-decoration: underline;
+}
+
+.work-item .details {
+    color: #555555;
+    margin: 6px 0 0 0;
+}

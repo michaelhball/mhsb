@@ -45,6 +45,8 @@ done
 expect_status / 200
 expect_status /music 200
 expect_status "/music?tags=house" 200
+expect_status /geo 200
+expect_status /work 200
 expect_status /cv 200
 expect_status /thesis 200
 expect_status /favicon.ico 200

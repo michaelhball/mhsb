@@ -7,7 +7,7 @@ import pytest
 from app import create_app
 from app.config import Config
 
-HTML_PATHS = ["/", "/music", "/music?tags=house", "/does-not-exist"]
+HTML_PATHS = ["/", "/music", "/music?tags=house", "/geo", "/work", "/does-not-exist"]
 
 
 def _csp_directives(response) -> dict[str, str]:
@@ -85,7 +85,7 @@ def test_soundcloud_frames_are_sandboxed(client):
 
 
 def test_new_tab_links_drop_the_opener(client):
-    for path in ["/", "/music"]:
+    for path in ["/", "/music", "/work"]:
         html = client.get(path).get_data(as_text=True)
         for link in re.findall(r"<a\b[^>]*target=\"_blank\"[^>]*>", html):
             assert "noopener" in link, link

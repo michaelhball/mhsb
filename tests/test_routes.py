@@ -57,6 +57,32 @@ def test_music_ignores_tags_beyond_the_limit(client):
     assert "#spooky</a>" not in html.split("page-line")[0]  # the selected-tags row holds two tags
 
 
+def test_work_links_to_cv_thesis_and_paper(client):
+    r = client.get("/work")
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert 'href="/cv"' in html
+    assert 'href="/thesis"' in html
+    assert 'href="https://doi.org/10.1016/S2589-7500(24)00173-0"' in html
+
+
+def test_nav_links_to_work_and_not_to_the_pdfs(client):
+    nav = client.get("/music").get_data(as_text=True).split("</nav>")[0]
+    assert 'href="/work"' in nav
+    assert 'href="/cv"' not in nav
+    assert 'href="/thesis"' not in nav
+
+
+def test_geo(client):
+    r = client.get("/geo")
+    assert r.status_code == 200
+    assert b"Geo</h1>" in r.data
+
+
+def test_nav_links_to_geo(client):
+    assert b'href="/geo"' in client.get("/").data
+
+
 def test_cv_is_pdf(client):
     r = client.get("/cv")
     assert r.status_code == 200

@@ -4,7 +4,7 @@
   "description": "Build tooling for mhsb.me: compiles the SCSS to CSS with Dart Sass.",
   "scripts": {
     "build:css": "sass app/static/scss/main.scss app/static/styles/compiled.css --no-source-map --style=compressed",
-    "watch:css": "sass --watch app/static/scss/main.scss:app/static/styles/compiled.css"
+    "watch:css": "sass --watch --no-source-map app/static/scss/main.scss:app/static/styles/compiled.css"
   },
   "devDependencies": {
     "sass": "1.108.2"

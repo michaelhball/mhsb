@@ -33,6 +33,11 @@ body::after {
     height: $footer_height;
 }
 
+// Fills the window between the nav and the footer, so the footer sits at the bottom on a short page.
+.page-section {
+    min-height: calc(100vh - #{$footer_height} - #{$header_height} + #{$body_padding});
+}
+
 h1.page-title {
     font-family: RalewayBold;
     font-size: 48px;
