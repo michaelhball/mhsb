@@ -21,3 +21,15 @@ def test_parse_tags_drops_empty_segments():
 
 def test_parse_tags_single():
     assert _parse_tags("house") == ["house"]
+
+
+def test_parse_tags_drops_unknown_tags():
+    assert _parse_tags("house,<script>,not-a-tag") == ["house"]
+
+
+def test_parse_tags_drops_repeats():
+    assert _parse_tags("house,house,techno") == ["house", "techno"]
+
+
+def test_parse_tags_keeps_at_most_two():
+    assert _parse_tags("house,techno,jazz") == ["house", "techno"]

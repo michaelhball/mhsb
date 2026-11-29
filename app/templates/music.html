@@ -1,5 +1,14 @@
 {% extends "base.html" %}
 
+{% block head %}
+{# Each mix colours its tags with its own colour. The nonce lets this block through the Content-Security-Policy. #}
+<style nonce="{{ g.csp_nonce }}">
+    {% for mix in mixes -%}
+    .music-section .mix-{{ mix.id }} .tag { color: #{{ mix.color }}; }
+    {% endfor %}
+</style>
+{% endblock %}
+
 {% block content %}
 
 <section class='music-section'>
@@ -9,7 +18,7 @@
     {% if tags %}
     <div class='selected-tags'>
         {% for tag in tags %}
-        <a href="{{ url_for('main.remove_tag', tag=tag, tags=','.join(tags)) }}" class='tag'>#{{ tag }}</a>
+        <a href="{{ url_for('main.music', tags=(tags | reject('equalto', tag) | join(',')) or none) }}" class='tag'>#{{ tag }}</a>
         {% endfor %}
     </div>
     {% endif %}
@@ -17,38 +26,38 @@
 
     <div class='music-list-container'>
         <ul class='music-list'>
+            {% for mix in mixes %}
             <li class='music-list-item'>
-
-                {% for mix in mixes %}
-                <div class='mix' role='mix'>
+                <div class='mix mix-{{ mix.id }}'>
 
                     <div class='lhs'>
-                        <a href="{{ mix.url }}" class="link" target="_blank">
-                            <img src="{{ mix.image_url }}" />
+                        <a href="{{ mix.url }}" class="link" target="_blank" rel="noopener noreferrer">
+                            <img src="{{ mix.image_url }}" alt="Cover art for {{ mix.name }}" loading="lazy" />
                         </a>
                     </div>
 
                     <div class='rhs'>
                         <h3>{{ mix.name }}</h3>
                         <div class='date'>{{ mix.date }}</div>
-                        <iframe scrolling="no" frameborder="no" src="{{ mix.url }}"></iframe>
+                        <iframe src="{{ mix.url }}" title="SoundCloud player for {{ mix.name }}" loading="lazy"
+                            scrolling="no"
+                            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
 
                         <div class='tags'>
                             {% for tag in mix.tags %}
-                            <a href="{{ url_for('main.add_tag', tag=tag, tags=','.join(tags)) }}"
-                                class="{{'tag disabled' if no_more_tags or tag in tags else 'tag'}}"
-                                style="color:#{{mix.color}}">
-                                #{{ tag}}
-                            </a>
+                            {% if no_more_tags or tag in tags %}
+                            <span class="tag disabled">#{{ tag }}</span>
+                            {% else %}
+                            <a href="{{ url_for('main.music', tags=(tags + [tag]) | join(',')) }}" class="tag">#{{ tag }}</a>
+                            {% endif %}
                             {% endfor %}
                         </div>
 
                     </div>
 
                 </div>
-                {% endfor %}
-
             </li>
+            {% endfor %}
         </ul>
     </div>
 </section>

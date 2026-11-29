@@ -1,7 +1,7 @@
-from flask import Blueprint, current_app, redirect, render_template, request, send_from_directory, url_for
+from flask import Blueprint, current_app, render_template, request, send_from_directory
 from flask.typing import ResponseReturnValue
 
-from app.music import MIXES
+from app.music import MIXES, TAGS
 
 bp = Blueprint("main", __name__)
 
@@ -9,7 +9,16 @@ MAX_TAGS = 2
 
 
 def _parse_tags(raw: str | None) -> list[str]:
-    return [tag for tag in (raw or "").split(",") if tag]
+    """Return the tags named in a comma-separated query value.
+
+    The result keeps only tags that a mix carries, drops repeats, and holds at most ``MAX_TAGS`` tags, so
+    no text from the URL reaches the page except a known tag.
+    """
+    tags: list[str] = []
+    for tag in (raw or "").split(","):
+        if tag in TAGS and tag not in tags:
+            tags.append(tag)
+    return tags[:MAX_TAGS]
 
 
 @bp.get("/")
@@ -24,21 +33,10 @@ def music() -> str:
     return render_template("music.html", mixes=mixes, tags=tags, no_more_tags=len(tags) >= MAX_TAGS)
 
 
-@bp.get("/add_tag")
-def add_tag() -> ResponseReturnValue:
-    tag = request.args.get("tag", "")
-    tags = _parse_tags(request.args.get("tags"))
-    if tag and tag not in tags:
-        tags.append(tag)
-    return redirect(url_for("main.music", tags=",".join(tags)))
-
-
-@bp.get("/remove_tag")
-def remove_tag() -> ResponseReturnValue:
-    tag = request.args.get("tag", "")
-    tags = [t for t in _parse_tags(request.args.get("tags")) if t != tag]
-    kwargs = {"tags": ",".join(tags)} if tags else {}
-    return redirect(url_for("main.music", **kwargs))
+@bp.get("/favicon.ico")
+def favicon() -> ResponseReturnValue:
+    # Browsers ask for this path on pages that carry no icon link, such as the PDFs.
+    return send_from_directory(current_app.static_folder, "favicon.ico")
 
 
 @bp.get("/cv")

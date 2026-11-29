@@ -1,13 +1,12 @@
 """Flask configuration.
 
-In production (e.g. Cloud Run) set ``SECRET_KEY`` via the environment /
-Secret Manager. The fallback below is for local development only.
+``SECRET_KEY`` is the key Flask signs session cookies with. No page uses sessions, so the site runs without
+a key, and Flask raises an error if code starts using sessions while the key is missing. Cloud Run supplies
+the key from Secret Manager. The repository holds no fallback value.
 """
 
 import os
 
-DEV_SECRET_KEY = "dev-insecure-change-me"
-
 
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY", DEV_SECRET_KEY)
+    SECRET_KEY = os.environ.get("SECRET_KEY")

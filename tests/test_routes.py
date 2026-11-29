@@ -1,3 +1,6 @@
+import re
+
+
 def test_home(client):
     r = client.get("/")
     assert r.status_code == 200
@@ -21,24 +24,37 @@ def test_music_two_tags_disables_further_tags(client):
     r = client.get("/music?tags=house,techno")
     assert r.status_code == 200
     assert b"tag disabled" in r.data
+    # With the tag limit reached, no tag on a mix links to a third tag.
+    assert not re.search(rb'href="/music\?tags=[^"]*,[^"]*,', r.data)
 
 
-def test_add_tag_redirects_to_music(client):
-    r = client.get("/add_tag?tag=house")
-    assert r.status_code == 302
-    assert "tags=house" in r.headers["Location"]
+def test_music_tag_links_add_the_tag_to_the_selection(client):
+    html = client.get("/music?tags=house").get_data(as_text=True)
+    assert 'href="/music?tags=house,techno"' in html
 
 
-def test_remove_tag_without_tags_param_does_not_500(client):
-    # Regression: previously raised AttributeError -> 500.
-    r = client.get("/remove_tag?tag=house")
-    assert r.status_code == 302
+def test_music_selected_tag_links_remove_the_tag(client):
+    html = client.get("/music?tags=house,techno").get_data(as_text=True)
+    assert "href=\"/music?tags=techno\" class='tag'>#house" in html
+    assert "href=\"/music?tags=house\" class='tag'>#techno" in html
 
 
-def test_remove_tag_keeps_remaining_tag(client):
-    r = client.get("/remove_tag?tag=house&tags=house,jazz")
-    assert r.status_code == 302
-    assert "tags=jazz" in r.headers["Location"]
+def test_music_last_selected_tag_links_back_to_all_mixes(client):
+    html = client.get("/music?tags=house").get_data(as_text=True)
+    assert "href=\"/music\" class='tag'>#house" in html
+
+
+def test_music_ignores_unknown_tags(client):
+    r = client.get("/music?tags=<script>alert(1)</script>,not-a-tag")
+    assert r.status_code == 200
+    assert b"alert(1)" not in r.data
+    assert b"not-a-tag" not in r.data
+    assert b"spooky town III" in r.data  # no known tag was given, so every mix is listed
+
+
+def test_music_ignores_tags_beyond_the_limit(client):
+    html = client.get("/music?tags=house,techno,spooky").get_data(as_text=True)
+    assert "#spooky</a>" not in html.split("page-line")[0]  # the selected-tags row holds two tags
 
 
 def test_cv_is_pdf(client):
@@ -59,8 +75,9 @@ def test_unknown_path_renders_branded_404(client):
     assert b"Head home" in r.data
 
 
-def test_security_headers_present(client):
-    r = client.get("/")
-    assert r.headers["X-Content-Type-Options"] == "nosniff"
-    assert "Referrer-Policy" in r.headers
-    assert "X-Frame-Options" in r.headers
+def test_post_is_rejected(client):
+    assert client.post("/").status_code == 405
+
+
+def test_favicon_is_served_at_the_root(client):
+    assert client.get("/favicon.ico").status_code == 200

@@ -159,3 +159,6 @@ MIXES = [
         },
     ]
 ]
+
+# Every tag that a mix carries. The music page accepts only these tags as filters.
+TAGS = frozenset(tag for mix in MIXES for tag in mix["tags"])
