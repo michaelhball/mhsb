@@ -1,5 +1,7 @@
 import re
 
+import pytest
+
 
 def test_home(client):
     r = client.get("/")
@@ -75,6 +77,11 @@ def test_nav_links_to_work_and_not_to_the_pdfs(client):
 
 def test_nav_has_no_projects_entry(client):
     assert b"projects" not in client.get("/").data
+
+
+@pytest.mark.parametrize("path", ["/", "/music", "/work", "/geo"])
+def test_browser_tab_title(client, path):
+    assert b"<title>a giant bunny</title>" in client.get(path).data
 
 
 def test_geo(client):
