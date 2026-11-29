@@ -148,7 +148,7 @@ jobs:
           docker tag mhsb:ci "$tag"
           docker push "$tag"
           # The digest names the exact image content, so Cloud Run runs the bytes this workflow tested.
-          digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$tag")"
+          digest="$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$tag" | grep --max-count=1 "^${IMAGE_REPO}@sha256:")"
           echo "image=${digest}" >> "$GITHUB_OUTPUT"
 
       - name: Deploy the image to Cloud Run
