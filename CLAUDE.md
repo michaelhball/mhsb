@@ -94,5 +94,8 @@ docker build -t mhsb:local .               # the production image
   it and never run `gcloud config set` without `--configuration=mhsb`.
 - The service has no `*.run.app` address (`--no-default-url`); test against
   `https://mhsb.me`.
+- The project `mhsb-prod` also hosts an unrelated private app,
+  `family-documents` (own service account, bucket, Firestore database, image
+  repo). Leave its resources alone.
 - Port 8080 on this machine is taken by another program; map the container to
   another host port when testing locally.
