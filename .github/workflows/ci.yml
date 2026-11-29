@@ -165,6 +165,7 @@ jobs:
             --min-instances=0 --max-instances=2 \
             --concurrency=80 --timeout=60 \
             --execution-environment=gen1 \
+            --no-default-url \
             --set-secrets=SECRET_KEY=flask-secret-key:latest \
             --quiet
 

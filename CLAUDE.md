@@ -88,9 +88,11 @@ docker build -t mhsb:local .               # the production image
   digest, authenticating with Workload Identity Federation (no stored key).
   Redeploy by hand with `gh workflow run ci.yml --ref main`; roll back with
   `gcloud run services update-traffic`. See [DEVELOPMENT.md](DEVELOPMENT.md) §8.
-- **gcloud:** the default gcloud account on this machine is a work account.
-  Pass `--account=<personal account> --project=mhsb-prod` on every command for
-  this project and never run `gcloud config set`. The project `mhsb-prod` also
-  hosts an unrelated private app (`family-documents`); leave its resources alone.
+- **gcloud:** the active gcloud configuration on this machine is a work one.
+  The configuration `mhsb` holds the personal account and project `mhsb-prod`.
+  Pass `--configuration=mhsb` on every command for this project; never activate
+  it and never run `gcloud config set` without `--configuration=mhsb`.
+- The service has no `*.run.app` address (`--no-default-url`); test against
+  `https://mhsb.me`.
 - Port 8080 on this machine is taken by another program; map the container to
   another host port when testing locally.

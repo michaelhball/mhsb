@@ -95,7 +95,8 @@ builds the Docker image and smoke-tests the running container.
 
 The site runs on Google Cloud Run: project `mhsb-prod`, region `europe-west1`, service `mhsb`. The
 service starts no instance while idle and at most two under load. `mhsb.me` and `www.mhsb.me` map to
-the service.
+the service, and the service's `*.run.app` address is switched off, so the two domains are the only way in.
+A budget on the billing account emails at 50%, 90% and 100% of 5 EUR per month.
 
 ### How a change reaches production
 
@@ -139,6 +140,9 @@ is safe to re-run and never changes a gcloud configuration:
 ```bash
 ACCOUNT=<personal-account>@gmail.com ./scripts/setup_infra.sh
 ```
+
+For one-off `gcloud` commands, use the personal gcloud configuration `mhsb` without activating it:
+`gcloud --configuration=mhsb run services describe mhsb --region=europe-west1`.
 
 ### Dependency updates
 

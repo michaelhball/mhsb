@@ -19,7 +19,8 @@
 #   Service account "gh-deploy"     the identity GitHub Actions deploys as. It may push images to the
 #                                   "mhsb" repo, update the "mhsb" Cloud Run service, and attach
 #                                   "mhsb-run" to that service. It holds no project-wide role.
-#   Cloud Run service "mhsb"        created from a placeholder image when missing, open to the public.
+#   Cloud Run service "mhsb"        created from a placeholder image when missing, open to the public,
+#                                   reachable through its custom domains only (no *.run.app address).
 #                                   CI deploys the real image on the next push to main.
 #
 # The custom domains (mhsb.me, www.mhsb.me) are Cloud Run domain mappings plus DNS records at the
@@ -128,6 +129,8 @@ if ! g run services describe "$SERVICE" --region="$REGION" >/dev/null 2>&1; then
   g run deploy "$SERVICE" --region="$REGION" --image=us-docker.pkg.dev/cloudrun/container/hello \
     --service-account="$RUNTIME_SA" --port=8080 --min-instances=0 --max-instances=2
 fi
+# The service answers on its custom domains only. Its *.run.app address returns 404.
+g run services update "$SERVICE" --region="$REGION" --no-default-url >/dev/null
 # Anyone may open the site.
 g run services add-iam-policy-binding "$SERVICE" --region="$REGION" --member=allUsers \
   --role="roles/run.invoker" --condition=None >/dev/null
