@@ -61,6 +61,8 @@ docker run --rm -p 127.0.0.1:8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL m
   - `color`: six lowercase hex digits without `#`, used for the player and the mix's tags.
   - `image_url`: add the artwork to `app/static/images/` and point to it.
   - `tags`: a few lowercase tags. The music page filters by up to two.
+- **Menu order:** entries in `app/templates/nav.html` run from the widest word to the narrowest, so
+  the right-aligned menu forms a staircase. A new entry goes where its width fits.
 - The **geo / movies / blog** nav items are disabled on purpose: greyed out and not clickable. `/geo`
   serves a page with a title only; no routes exist for the other two.
 - The **work** page (`app/templates/work.html`) lists the CV, the thesis and the published paper.
