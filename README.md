@@ -6,14 +6,14 @@ A small, server-rendered [Flask](https://flask.palletsprojects.com/) app: no
 database, no JavaScript framework. Pages are Jinja templates; styling is SCSS
 compiled to CSS with [Dart Sass](https://sass-lang.com/dart-sass/); the Python
 environment and dependencies are managed with [uv](https://docs.astral.sh/uv/).
-Containerised and deployed on Google Cloud Run; pushes to `main` auto-deploy via
-GitHub Actions (see [DEVELOPMENT.md](DEVELOPMENT.md)).
+The site runs as a container on Google Cloud Run. Every push to `main` is tested,
+built and deployed by GitHub Actions (see [DEVELOPMENT.md](DEVELOPMENT.md)).
 
 ## Quick start
 
 ```bash
-uv sync                 # create .venv and install dependencies (Python 3.13)
-./scripts/build_css.sh  # compile SCSS -> app/static/styles/compiled.css (uses Dart Sass, or npx)
+uv sync                 # create .venv and install dependencies (Python 3.15)
+./scripts/build_css.sh  # compile SCSS -> app/static/styles/compiled.css (needs Node)
 uv run flask --app mhsb run --debug
 ```
 
@@ -21,11 +21,11 @@ Then open <http://127.0.0.1:5000>. While editing styles, run Dart Sass in watch
 mode in another terminal:
 
 ```bash
-sass --watch app/static/scss/main.scss:app/static/styles/compiled.css
+npm run watch:css
 ```
 
 See **[DEVELOPMENT.md](DEVELOPMENT.md)** for setup from a fresh machine, the
-content/asset workflow, and the Google Cloud Run deploy + DNS runbook.
+content workflow, the security rules for new pages, and how deployment works.
 
 ## Layout
 
@@ -35,11 +35,13 @@ content/asset workflow, and the Google Cloud Run deploy + DNS runbook.
 | `app/__init__.py` | `create_app()` application factory |
 | `app/routes.py` | the `main` blueprint (all routes) |
 | `app/music.py` | the list of SoundCloud mixes (site content) |
-| `app/config.py` | configuration (env-driven `SECRET_KEY`) |
+| `app/config.py` | configuration (`SECRET_KEY` from the environment) |
 | `app/templates/` | Jinja templates |
 | `app/static/scss/` | SCSS partials + `main.scss` entry point |
-| `tests/` | pytest smoke tests |
-| `Dockerfile` | Cloud Run image (Dart Sass build + gunicorn) |
+| `tests/` | pytest tests |
+| `Dockerfile`, `gunicorn.conf.py` | the production image and its server settings |
+| `scripts/` | CSS build, smoke test, Google Cloud setup |
+| `.github/` | CI and deploy workflow, Dependabot config |
 
 ## Checks
 

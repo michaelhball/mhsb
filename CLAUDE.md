@@ -9,16 +9,20 @@ A small, server-rendered Flask personal site (mhsb.me) — no database, no JS
 framework. `create_app()` in `app/__init__.py` builds the app; routes are in a
 single `main` blueprint (`app/routes.py`); page content (the SoundCloud mixes)
 is a Python list in `app/music.py`; views are Jinja templates in
-`app/templates/`; styling is SCSS compiled to CSS by Dart Sass.
+`app/templates/`; styling is SCSS compiled to CSS by Dart Sass. The site ships
+no JavaScript.
 
 ## Commands
 
 ```bash
-uv sync                                    # install deps (Python 3.13)
+uv sync                                    # install deps (Python 3.15)
 uv run flask --app mhsb run --debug        # dev server (http://127.0.0.1:5000)
-./scripts/build_css.sh                     # compile SCSS -> compiled.css (needs Dart Sass)
+./scripts/build_css.sh                     # compile SCSS -> compiled.css (needs Node)
 uv run pytest                              # tests
 uv run ruff check . && uv run ruff format  # lint + format
+uv run zizmor .github/                     # audit the GitHub Actions workflows
+docker build -t mhsb:local .               # the production image
+./scripts/smoke_test.sh <base-url>         # status and header checks against a running site
 ```
 
 ## Key files
@@ -26,23 +30,35 @@ uv run ruff check . && uv run ruff format  # lint + format
 | Path | Role |
 |------|------|
 | `mhsb.py` | WSGI entry: `app = create_app()` (`gunicorn mhsb:app`) |
-| `app/__init__.py` | `create_app()` factory; error handlers; security headers |
-| `app/routes.py` | the `main` blueprint — all routes |
-| `app/music.py` | `MIXES` — site content |
-| `app/config.py` | config; `SECRET_KEY` from env |
+| `app/__init__.py` | `create_app()` factory; error handlers; security headers and the Content-Security-Policy |
+| `app/routes.py` | the `main` blueprint with all routes |
+| `app/music.py` | `MIXES` (site content) and `TAGS` (the tags `/music` accepts) |
+| `app/config.py` | config; `SECRET_KEY` from env, no default |
 | `app/static/scss/` | `@use` modules + `main.scss` entry |
-| `Dockerfile` | Cloud Run image (Dart Sass build + gunicorn) |
-| `scripts/deploy.sh` | manual Cloud Run deploy (`gcloud run deploy --source=.`, upsert) |
-| `scripts/setup_cicd.sh` | one-time WIF identity setup for CI auto-deploy |
-| `.github/workflows/ci.yml` | CI (`check`) + auto-deploy (`deploy`, on push to `main`) |
+| `package.json`, `package-lock.json` | lock the Dart Sass version; `npm run build:css` |
+| `Dockerfile`, `gunicorn.conf.py` | production image (multi-stage, runs as a non-root user) and server settings |
+| `scripts/smoke_test.sh` | status and header checks; CI runs it against the container and the live site |
+| `scripts/setup_infra.sh` | creates or repairs every Google Cloud resource; documents who may do what |
+| `.github/workflows/ci.yml` | jobs `check`, `image`, `deploy` (deploy on `main` only, plus a weekly rebuild) |
+| `.github/dependabot.yml` | weekly grouped update PRs for uv, Actions, Docker, npm, pre-commit |
 
 ## Conventions
 
-- **uv** for everything; `uv.lock` is committed. Runtime deps are minimal
-  (Flask, python-dotenv, gunicorn); dev tools live in the `dev` group.
+- **uv** for everything; `uv.lock` is committed. Runtime deps are Flask and
+  gunicorn only; dev tools live in the `dev` group.
 - **ruff** lints and formats. Line length 120; rules `E,F,I,W,TID,UP,B`;
-  **absolute imports only** (relative imports are banned); target `py313`.
-- Tests are Flask test-client smoke tests in `tests/` (run via `uv run pytest`).
+  **absolute imports only** (relative imports are banned); target `py315`.
+- Tests are Flask test-client tests in `tests/` (run via `uv run pytest`).
+- **Content-Security-Policy:** pages may not use `style="..."` attributes,
+  inline `<style>` without `nonce="{{ g.csp_nonce }}"`, scripts, or resources
+  from other origins. A feature that needs one of these extends
+  `_content_security_policy()` in `app/__init__.py` and its tests in
+  `tests/test_security_headers.py` in the same commit. See DEVELOPMENT.md §6.
+- **Query parameters** are validated against known values before use
+  (`_parse_tags` keeps only tags in `TAGS`).
+- **GitHub Actions** are pinned to full commit SHAs with the version in a
+  comment; the repository rejects unpinned actions. Workflows start from
+  `permissions: {}` and grant per job.
 - **Commits:** no AI/assistant self-attribution — omit `Co-Authored-By` and
   "Generated with …" trailers from commit messages and PRs.
 - **After every push, monitor CI in the background.** Launch a non-blocking
@@ -54,24 +70,27 @@ uv run ruff check . && uv run ruff format  # lint + format
 
 ## Gotchas
 
-- **`app/static/styles/compiled.css` is generated and gitignored** — never edit
+- **`app/static/styles/compiled.css` is generated and gitignored.** Never edit
   or commit it. Rebuild from SCSS with `./scripts/build_css.sh` (or
-  `sass --watch …`). A fresh clone has no CSS until built; Dart Sass must be
+  `npm run watch:css`). A fresh clone has no CSS until built; Node must be
   installed.
-- **`.flaskenv` is gitignored** — run with `flask --app mhsb run --debug`, or
-  recreate it (see DEVELOPMENT.md).
+- Run locally with `flask --app mhsb run --debug`. `.flaskenv` is gitignored.
 - Footer icons are **inline SVGs** (Font Awesome Free); there is no Font Awesome
-  dependency. `app/static/styles/home.css` is a separate hand-written file; its
-  `.cv-button::before` uses an inline data-URI SVG (a download icon shown on
-  hover) — no web font involved.
+  dependency. `app/static/styles/home.css` is a separate hand-written file.
 - **projects / movies / blog** nav items are intentionally disabled; no routes.
-- `SECRET_KEY` has an insecure dev default; production supplies it via the
-  environment / Secret Manager (the app warns otherwise).
-- The GitHub repo is `michaelhball/mhsb`; the local working directory is
-  `mhsb2`. Same project.
+- `SECRET_KEY` has no default. No page uses sessions; Cloud Run supplies the key
+  from the Secret Manager secret `flask-secret-key`.
+- The GitHub repo is `michaelhball/mhsb`.
 - **Deployed on Google Cloud Run** (project `mhsb-prod`, region `europe-west1`,
-  service `mhsb`) via the `Dockerfile` (gunicorn `mhsb:app`, bound to
-  `0.0.0.0:$PORT`). Pushes to `main` auto-deploy through the `deploy` job in
-  `.github/workflows/ci.yml` (keyless Workload Identity Federation); manual
-  deploys / rollbacks use `./scripts/deploy.sh`. `mhsb.me` is mapped to the
-  service (DNS cut over from PythonAnywhere). See [DEVELOPMENT.md](DEVELOPMENT.md) §8.
+  service `mhsb`, runtime service account `mhsb-run`). Pushes to `main` deploy
+  through the `deploy` job in `.github/workflows/ci.yml`: the job pushes the
+  image that the `image` job tested to Artifact Registry and deploys it by
+  digest, authenticating with Workload Identity Federation (no stored key).
+  Redeploy by hand with `gh workflow run ci.yml --ref main`; roll back with
+  `gcloud run services update-traffic`. See [DEVELOPMENT.md](DEVELOPMENT.md) §8.
+- **gcloud:** the default gcloud account on this machine is a work account.
+  Pass `--account=<personal account> --project=mhsb-prod` on every command for
+  this project and never run `gcloud config set`. The project `mhsb-prod` also
+  hosts an unrelated private app (`family-documents`); leave its resources alone.
+- Port 8080 on this machine is taken by another program; map the container to
+  another host port when testing locally.
