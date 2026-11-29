@@ -73,6 +73,10 @@ def test_nav_links_to_work_and_not_to_the_pdfs(client):
     assert 'href="/thesis"' not in nav
 
 
+def test_nav_has_no_projects_entry(client):
+    assert b"projects" not in client.get("/").data
+
+
 def test_geo(client):
     r = client.get("/geo")
     assert r.status_code == 200
