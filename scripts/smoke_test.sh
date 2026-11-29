@@ -26,8 +26,9 @@ expect_status() {
 # expect_header <path> <header-name> <text the header value must contain>
 expect_header() {
   local path="$1" name="$2" want="$3" value
+  # awk reads every header line and prints the first match, so curl never writes into a closed pipe.
   value="$(curl -sS -o /dev/null --max-time 30 -D - "$BASE$path" | tr -d '\r' \
-    | awk -v name="$name" 'BEGIN { IGNORECASE = 1 } tolower($0) ~ "^" tolower(name) ":" { sub(/^[^:]*: */, ""); print; exit }')"
+    | awk -v name="$name" '!found && tolower($0) ~ "^" tolower(name) ":" { sub(/^[^:]*: */, ""); print; found = 1 }')"
   if [[ "$value" == *"$want"* ]]; then
     echo "ok    $path $name contains \"$want\""
   else
