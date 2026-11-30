@@ -79,9 +79,21 @@ def test_nav_has_no_projects_entry(client):
     assert b"projects" not in client.get("/").data
 
 
-@pytest.mark.parametrize("path", ["/", "/music", "/work", "/geo"])
+@pytest.mark.parametrize("path", ["/", "/music", "/work", "/geo", "/discogs-alert"])
 def test_browser_tab_title(client, path):
     assert b"<title>a giant bunny</title>" in client.get(path).data
+
+
+def test_discogs_alert_page_links_to_the_repository(client):
+    r = client.get("/discogs-alert")
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert "Discogs Alert</h1>" in html
+    assert 'href="https://github.com/michaelhball/discogs_alert"' in html
+
+
+def test_nav_links_to_discogs_alert(client):
+    assert b'href="/discogs-alert"' in client.get("/").data
 
 
 def test_geo(client):

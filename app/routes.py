@@ -38,6 +38,11 @@ def work() -> str:
     return render_template("work.html")
 
 
+@bp.get("/discogs-alert")
+def discogs_alert() -> str:
+    return render_template("discogs_alert.html")
+
+
 @bp.get("/geo")
 def geo() -> str:
     return render_template("geo.html")

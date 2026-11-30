@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class='page-section project-section'>
+
+    <h1 class='page-title'>Discogs Alert</h1>
+    <div class='page-line'></div>
+
+    <div class='project'>
+
+        <p class='lead'>Customised, real-time alerting for your hard-to-find wantlist items.</p>
+
+        <p>discogs_alert watches the Discogs marketplace and notifies you the moment a hard-to-find record
+            from your wantlist goes on sale. You set your preferences once: a price limit, a minimum seller
+            rating, minimum media and sleeve conditions, and the countries you want to buy from. A
+            notification arrives only for a listing that passes all of them.</p>
+
+        <p>I started the project in January 2021 and have bought more than 50 records through it since.</p>
+
+        <ul class='project-links'>
+            <li><a href="https://github.com/michaelhball/discogs_alert" target="_blank"
+                    rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://pypi.org/project/discogs-alert/" target="_blank"
+                    rel="noopener noreferrer">PyPI</a></li>
+        </ul>
+
+        <h2>How it works</h2>
+
+        <ol>
+            <li>You keep the records you are looking for in a Discogs list or in a local file.</li>
+            <li>discogs_alert checks the marketplace for every record on that list on a schedule, as often
+                as once a minute.</li>
+            <li>A listing that passes your filters triggers a notification through ntfy, Pushbullet,
+                Telegram or Gmail.</li>
+        </ol>
+
+        <p>One configuration file holds the preferences:</p>
+
+        <pre class='code'>country = "Germany"
+currency = "EUR"
+frequency = 60          # checks per hour
+
+[wantlist]
+list_id = 12345         # the Discogs list of records you want
+
+[seller]
+min_rating = 99
+
+[record]
+min_media_condition = "VERY_GOOD"
+
+[country_filters]
+blacklist = ["UK", "US"]</pre>
+
+        <h2>Run it</h2>
+
+        <p>discogs_alert runs as a Python command, as a Docker container or as a macOS menu-bar app.</p>
+
+        <pre class='code'>pip install discogs-alert</pre>
+
+    </div>
+
+</section>
+
+{% endblock %}

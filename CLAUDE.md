@@ -77,8 +77,8 @@ docker build -t mhsb:local .               # the production image
 - Run locally with `flask --app mhsb run --debug`. `.flaskenv` is gitignored.
 - Footer icons are **inline SVGs** (Font Awesome Free); there is no Font Awesome
   dependency. `app/static/styles/home.css` is a separate hand-written file.
-- **geo / movies / blog** nav items are intentionally disabled. `/geo` serves a
-  title-only page; the other two have no routes.
+- **geo / movies / radio / blog** nav items are intentionally disabled. `/geo`
+  serves a title-only page; the other three have no routes.
 - `SECRET_KEY` has no default. No page uses sessions; Cloud Run supplies the key
   from the Secret Manager secret `flask-secret-key`.
 - The GitHub repo is `michaelhball/mhsb`.

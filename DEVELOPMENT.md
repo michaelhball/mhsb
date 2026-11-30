@@ -63,8 +63,12 @@ docker run --rm -p 127.0.0.1:8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL m
   - `tags`: a few lowercase tags. The music page filters by up to two.
 - **Menu order:** entries in `app/templates/nav.html` run from the widest word to the narrowest, so
   the right-aligned menu forms a staircase. A new entry goes where its width fits.
-- The **geo / movies / blog** nav items are disabled on purpose: greyed out and not clickable. `/geo`
-  serves a page with a title only; no routes exist for the other two.
+- The **geo / movies / radio / blog** nav items are disabled on purpose: greyed out and not clickable.
+  `/geo` serves a page with a title only; no routes exist for the other three.
+- The **Discogs Alert** page (`app/templates/discogs_alert.html`, styles in `_project.scss`) describes
+  the discogs_alert project. `.project .screenshots` styles a list of `<figure>` elements for screenshots;
+  the image files go in `app/static/images/` because the Content-Security-Policy allows images from
+  this site only.
 - The **work** page (`app/templates/work.html`) lists the CV, the thesis and the published paper.
 
 ## 6. Security rules for new pages

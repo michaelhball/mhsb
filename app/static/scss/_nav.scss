@@ -113,7 +113,8 @@ nav .nav-list {
     right: 0;
     text-align: right;
     top: 56px;
-    width: 120px;
+    white-space: nowrap;
+    width: 150px;
 
     &:hover,
     &:active,
@@ -156,7 +157,7 @@ nav .nav-list .nav-item.disabled {
 }
 
 // One step per item in nav.html, so each item appears slightly after the one above it.
-@for $counter from 1 through 6 {
+@for $counter from 1 through 8 {
     .nav-item-#{$counter} {
         transform-origin: top center;
         animation: doot 280ms ($counter * 40ms) ease-in-out forwards;
