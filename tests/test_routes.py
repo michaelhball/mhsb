@@ -107,6 +107,7 @@ def test_footer_links_to_letterboxd_and_not_to_linkedin(client):
     footer = client.get("/").get_data(as_text=True).split("<footer>")[1]
     assert 'href="https://letterboxd.com/miggleball/"' in footer
     assert "linkedin" not in footer.lower()
+    assert 'href="https://soundcloud.com/agiantbunny"' in footer
 
 
 def test_work_page_links_to_linkedin(client):
