@@ -60,6 +60,8 @@ expect_status /favicon.ico 200
 expect_status /static/styles/compiled.css 200
 expect_status /static/styles/home.css 200
 expect_status /static/images/download.svg 200
+expect_status /static/images/paper-grain.png 200
+expect_status /static/images/paper-flecks.png 200
 expect_status /static/fonts/Raleway-Bold.ttf 200
 expect_status /does-not-exist 404
 

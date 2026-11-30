@@ -16,7 +16,7 @@
 }
 
 html {
-    background-color: $background;
+    @include paper;
 }
 
 body {
@@ -53,8 +53,8 @@ p.intro-text {
 }
 
 .page-line {
-    box-shadow: 0 -5px 0 0 $background inset, 0 -6px 0 0 black inset;
-    height: 6px;
+    border-top: 1px solid black;
+    height: 5px;
     margin-left: 5%;
     width: 90%;
 }

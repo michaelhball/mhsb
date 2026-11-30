@@ -1,4 +1,12 @@
-$background: #f9f9f9;
+$background: #f6f3ea;
+
+// Paper look: a warm off-white with two repeating, mostly transparent images laid over it.
+// Fine grain repeats every 160px. Sparse darker flecks repeat every 512px.
+@mixin paper {
+    background-color: $background;
+    background-image: url("/static/images/paper-flecks.png"), url("/static/images/paper-grain.png");
+    background-size: 512px 512px, 160px 160px;
+}
 $purple: #686de0;
 
 $header_height: 80px;

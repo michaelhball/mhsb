@@ -52,6 +52,11 @@ docker run --rm -p 127.0.0.1:8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL m
   for local builds and for the Docker build.
 - `app/static/styles/home.css` is a separate, hand-written stylesheet that only `home.html` links.
 - Footer icons are inline SVGs (Font Awesome Free). The site loads no icon font.
+- The page background looks like paper: a warm off-white (`$background` in `_vars.scss`) under two
+  repeating, mostly transparent images, `paper-grain.png` (fine grain) and `paper-flecks.png` (sparse
+  darker flecks) in `app/static/images/`. The `paper` mixin in `_vars.scss` applies all three.
+  `uv run scripts/make_paper_texture.py` writes the two images; the constants at the top of the script
+  set how strong the grain and the flecks are.
 
 ## 5. Editing content
 

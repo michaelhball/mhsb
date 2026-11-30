@@ -99,7 +99,7 @@ nav .trigger .menu-icon {
 }
 
 nav .nav-list {
-    background: $background;
+    @include paper;
     box-shadow: none;
     transition: box-shadow 1s ease-in-out;
     display: flex;
@@ -139,7 +139,7 @@ nav .nav-list .nav-item {
     padding-top: 4px;
 
     &:hover {
-        background-color: #EAEAEA;
+        background-color: rgba(0, 0, 0, 0.06);
     }
 }
 
