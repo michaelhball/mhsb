@@ -88,7 +88,7 @@ def test_discogs_alert_page_links_to_the_repository(client):
     r = client.get("/discogs-alert")
     assert r.status_code == 200
     html = r.get_data(as_text=True)
-    assert "Discogs Alert</h1>" in html
+    assert "discogs alert</h1>" in html
     assert 'href="https://github.com/michaelhball/discogs_alert"' in html
 
 
