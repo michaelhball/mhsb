@@ -50,8 +50,23 @@ footer a#footerLetterboxd svg {
     width: 36px;
 }
 
+footer a#footerLetterboxd path {
+    transition: fill 0.5s ease;
+}
+
+// On hover each dot takes its colour from the Letterboxd logo: orange, green, blue.
 footer a#footerLetterboxd:hover {
-    color: #00c030;
+    .dot-1 {
+        fill: #ff8000;
+    }
+
+    .dot-2 {
+        fill: #00e054;
+    }
+
+    .dot-3 {
+        fill: #40bcf4;
+    }
 }
 
 footer a#footerSoundcloud:hover {
