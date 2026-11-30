@@ -45,8 +45,13 @@ footer a:hover {
     transition: all 0.5s ease;
 }
 
-footer a#footerLinkedIn:hover {
-    color: #1a85bc;
+// The Letterboxd icon is three circles in a row, so its box is wider than the square icons.
+footer a#footerLetterboxd svg {
+    width: 36px;
+}
+
+footer a#footerLetterboxd:hover {
+    color: #00c030;
 }
 
 footer a#footerSoundcloud:hover {

@@ -103,6 +103,17 @@ def test_old_music_address_redirects_to_mixes(client):
     assert client.get("/music").headers["Location"] == "/mixes"
 
 
+def test_footer_links_to_letterboxd_and_not_to_linkedin(client):
+    footer = client.get("/").get_data(as_text=True).split("<footer>")[1]
+    assert 'href="https://letterboxd.com/miggleball/"' in footer
+    assert "linkedin" not in footer.lower()
+
+
+def test_work_page_links_to_linkedin(client):
+    main = client.get("/work").get_data(as_text=True).split("<footer>")[0]
+    assert 'href="https://www.linkedin.com/in/michaelhsball"' in main
+
+
 def test_geo(client):
     r = client.get("/geo")
     assert r.status_code == 200
