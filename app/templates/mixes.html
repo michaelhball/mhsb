@@ -13,12 +13,12 @@
 
 <section class='music-section'>
 
-    <h1 class='page-title'>Music</h1>
+    <h1 class='page-title'>Mixes</h1>
     <p class='intro-text'>Sounds and songs I like, mixed.</p>
     {% if tags %}
     <div class='selected-tags'>
         {% for tag in tags %}
-        <a href="{{ url_for('main.music', tags=(tags | reject('equalto', tag) | join(',')) or none) }}" class='tag'>#{{ tag }}</a>
+        <a href="{{ url_for('main.mixes', tags=(tags | reject('equalto', tag) | join(',')) or none) }}" class='tag'>#{{ tag }}</a>
         {% endfor %}
     </div>
     {% endif %}
@@ -48,7 +48,7 @@
                             {% if no_more_tags or tag in tags %}
                             <span class="tag disabled">#{{ tag }}</span>
                             {% else %}
-                            <a href="{{ url_for('main.music', tags=(tags + [tag]) | join(',')) }}" class="tag">#{{ tag }}</a>
+                            <a href="{{ url_for('main.mixes', tags=(tags + [tag]) | join(',')) }}" class="tag">#{{ tag }}</a>
                             {% endif %}
                             {% endfor %}
                         </div>

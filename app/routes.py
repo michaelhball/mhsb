@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, render_template, request, send_from_directory
+from flask import Blueprint, current_app, redirect, render_template, request, send_from_directory, url_for
 from flask.typing import ResponseReturnValue
 
 from app.music import MIXES, TAGS
@@ -26,11 +26,18 @@ def home() -> str:
     return render_template("home.html")
 
 
-@bp.get("/music")
-def music() -> str:
+@bp.get("/mixes")
+def mixes() -> str:
     tags = _parse_tags(request.args.get("tags"))
     mixes = [mix for mix in MIXES if all(tag in mix["tags"] for tag in tags)]
-    return render_template("music.html", mixes=mixes, tags=tags, no_more_tags=len(tags) >= MAX_TAGS)
+    return render_template("mixes.html", mixes=mixes, tags=tags, no_more_tags=len(tags) >= MAX_TAGS)
+
+
+@bp.get("/music")
+def music() -> ResponseReturnValue:
+    # The mixes page answered at this address. A temporary redirect keeps the address free for a music page.
+    tags = _parse_tags(request.args.get("tags"))
+    return redirect(url_for("main.mixes", tags=",".join(tags) or None), code=302)
 
 
 @bp.get("/work")

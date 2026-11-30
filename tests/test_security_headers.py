@@ -7,7 +7,7 @@ import pytest
 from app import create_app
 from app.config import Config
 
-HTML_PATHS = ["/", "/music", "/music?tags=house", "/geo", "/work", "/discogs-alert", "/does-not-exist"]
+HTML_PATHS = ["/", "/mixes", "/mixes?tags=house", "/geo", "/work", "/discogs-alert", "/does-not-exist"]
 
 
 def _csp_directives(response) -> dict[str, str]:
@@ -53,13 +53,13 @@ def test_pdf_responses_carry_no_content_security_policy(client):
 
 
 def test_csp_nonce_changes_on_every_response(client):
-    first = _csp_directives(client.get("/music"))["style-src"]
-    second = _csp_directives(client.get("/music"))["style-src"]
+    first = _csp_directives(client.get("/mixes"))["style-src"]
+    second = _csp_directives(client.get("/mixes"))["style-src"]
     assert first != second
 
 
 def test_music_style_block_uses_the_nonce_from_the_header(client):
-    response = client.get("/music")
+    response = client.get("/mixes")
     nonce = re.search(r"'nonce-([^']+)'", response.headers["Content-Security-Policy"]).group(1)
     assert f'<style nonce="{nonce}">' in response.get_data(as_text=True)
 
@@ -75,7 +75,7 @@ def test_pages_use_no_inline_styles_scripts_or_event_handlers(client, path):
 
 
 def test_soundcloud_frames_are_sandboxed(client):
-    html = client.get("/music").get_data(as_text=True)
+    html = client.get("/mixes").get_data(as_text=True)
     frames = re.findall(r"<iframe\b[^>]*>", html)
     assert frames
     for frame in frames:
@@ -85,7 +85,7 @@ def test_soundcloud_frames_are_sandboxed(client):
 
 
 def test_new_tab_links_drop_the_opener(client):
-    for path in ["/", "/music", "/work", "/discogs-alert"]:
+    for path in ["/", "/mixes", "/work", "/discogs-alert"]:
         html = client.get(path).get_data(as_text=True)
         for link in re.findall(r"<a\b[^>]*target=\"_blank\"[^>]*>", html):
             assert "noopener" in link, link

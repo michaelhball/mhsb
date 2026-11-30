@@ -10,44 +10,44 @@ def test_home(client):
 
 
 def test_music_lists_all_mixes(client):
-    r = client.get("/music")
+    r = client.get("/mixes")
     assert r.status_code == 200
     assert b"spooky town III" in r.data
 
 
 def test_music_filters_by_tag(client):
-    r = client.get("/music?tags=halloween")
+    r = client.get("/mixes?tags=halloween")
     assert r.status_code == 200
     assert b"spooky town III" in r.data  # has the halloween tag
     assert b"bavarian bluebird" not in r.data  # does not
 
 
 def test_music_two_tags_disables_further_tags(client):
-    r = client.get("/music?tags=house,techno")
+    r = client.get("/mixes?tags=house,techno")
     assert r.status_code == 200
     assert b"tag disabled" in r.data
     # With the tag limit reached, no tag on a mix links to a third tag.
-    assert not re.search(rb'href="/music\?tags=[^"]*,[^"]*,', r.data)
+    assert not re.search(rb'href="/mixes\?tags=[^"]*,[^"]*,', r.data)
 
 
 def test_music_tag_links_add_the_tag_to_the_selection(client):
-    html = client.get("/music?tags=house").get_data(as_text=True)
-    assert 'href="/music?tags=house,techno"' in html
+    html = client.get("/mixes?tags=house").get_data(as_text=True)
+    assert 'href="/mixes?tags=house,techno"' in html
 
 
 def test_music_selected_tag_links_remove_the_tag(client):
-    html = client.get("/music?tags=house,techno").get_data(as_text=True)
-    assert "href=\"/music?tags=techno\" class='tag'>#house" in html
-    assert "href=\"/music?tags=house\" class='tag'>#techno" in html
+    html = client.get("/mixes?tags=house,techno").get_data(as_text=True)
+    assert "href=\"/mixes?tags=techno\" class='tag'>#house" in html
+    assert "href=\"/mixes?tags=house\" class='tag'>#techno" in html
 
 
 def test_music_last_selected_tag_links_back_to_all_mixes(client):
-    html = client.get("/music?tags=house").get_data(as_text=True)
-    assert "href=\"/music\" class='tag'>#house" in html
+    html = client.get("/mixes?tags=house").get_data(as_text=True)
+    assert "href=\"/mixes\" class='tag'>#house" in html
 
 
 def test_music_ignores_unknown_tags(client):
-    r = client.get("/music?tags=<script>alert(1)</script>,not-a-tag")
+    r = client.get("/mixes?tags=<script>alert(1)</script>,not-a-tag")
     assert r.status_code == 200
     assert b"alert(1)" not in r.data
     assert b"not-a-tag" not in r.data
@@ -55,7 +55,7 @@ def test_music_ignores_unknown_tags(client):
 
 
 def test_music_ignores_tags_beyond_the_limit(client):
-    html = client.get("/music?tags=house,techno,spooky").get_data(as_text=True)
+    html = client.get("/mixes?tags=house,techno,spooky").get_data(as_text=True)
     assert "#spooky</a>" not in html.split("page-line")[0]  # the selected-tags row holds two tags
 
 
@@ -69,7 +69,7 @@ def test_work_links_to_cv_thesis_and_paper(client):
 
 
 def test_nav_links_to_work_and_not_to_the_pdfs(client):
-    nav = client.get("/music").get_data(as_text=True).split("</nav>")[0]
+    nav = client.get("/mixes").get_data(as_text=True).split("</nav>")[0]
     assert 'href="/work"' in nav
     assert 'href="/cv"' not in nav
     assert 'href="/thesis"' not in nav
@@ -79,7 +79,7 @@ def test_nav_has_no_projects_entry(client):
     assert b"projects" not in client.get("/").data
 
 
-@pytest.mark.parametrize("path", ["/", "/music", "/work", "/geo", "/discogs-alert"])
+@pytest.mark.parametrize("path", ["/", "/mixes", "/work", "/geo", "/discogs-alert"])
 def test_browser_tab_title(client, path):
     assert b"<title>a giant bunny</title>" in client.get(path).data
 
@@ -94,6 +94,13 @@ def test_discogs_alert_page_links_to_the_repository(client):
 
 def test_nav_links_to_discogs_alert(client):
     assert b'href="/discogs-alert"' in client.get("/").data
+
+
+def test_old_music_address_redirects_to_mixes(client):
+    r = client.get("/music?tags=house,not-a-tag")
+    assert r.status_code == 302
+    assert r.headers["Location"] == "/mixes?tags=house"
+    assert client.get("/music").headers["Location"] == "/mixes"
 
 
 def test_geo(client):

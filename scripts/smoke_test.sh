@@ -48,8 +48,9 @@ for _ in $(seq 1 30); do
 done
 
 expect_status / 200
-expect_status /music 200
-expect_status "/music?tags=house" 200
+expect_status /mixes 200
+expect_status "/mixes?tags=house" 200
+expect_status /music 302
 expect_status /geo 200
 expect_status /work 200
 expect_status /discogs-alert 200
@@ -64,7 +65,7 @@ expect_status /does-not-exist 404
 
 expect_header / Content-Security-Policy "default-src 'none'"
 expect_header / Content-Security-Policy "frame-ancestors 'none'"
-expect_header /music Content-Security-Policy "frame-src https://w.soundcloud.com"
+expect_header /mixes Content-Security-Policy "frame-src https://w.soundcloud.com"
 expect_header / Strict-Transport-Security "max-age=63072000"
 expect_header / X-Content-Type-Options "nosniff"
 expect_header / X-Frame-Options "DENY"
@@ -86,7 +87,7 @@ expect_redirect() {
 }
 
 for other in "$@"; do
-  expect_redirect "$other" "/music?tags=house"
+  expect_redirect "$other" "/mixes?tags=house"
 done
 
 if [[ "$failures" -gt 0 ]]; then

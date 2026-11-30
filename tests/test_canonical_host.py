@@ -9,9 +9,9 @@ REDIRECT_HOSTS = sorted(Config.REDIRECT_HOSTS)
 
 @pytest.mark.parametrize("host", REDIRECT_HOSTS)
 def test_other_addresses_redirect_to_the_main_address(client, host):
-    response = client.get("/music?tags=house", base_url=f"https://{host}")
+    response = client.get("/mixes?tags=house", base_url=f"https://{host}")
     assert response.status_code == 301
-    assert response.headers["Location"] == "https://agiantbunny.com/music?tags=house"
+    assert response.headers["Location"] == "https://agiantbunny.com/mixes?tags=house"
 
 
 def test_redirect_keeps_a_path_without_a_query(client):

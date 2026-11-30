@@ -32,7 +32,7 @@ docker build -t mhsb:local .               # the production image
 | `mhsb.py` | WSGI entry: `app = create_app()` (`gunicorn mhsb:app`) |
 | `app/__init__.py` | `create_app()` factory; error handlers; security headers and the Content-Security-Policy |
 | `app/routes.py` | the `main` blueprint with all routes |
-| `app/music.py` | `MIXES` (site content) and `TAGS` (the tags `/music` accepts) |
+| `app/music.py` | `MIXES` (site content) and `TAGS` (the tags `/mixes` accepts) |
 | `app/config.py` | config; `SECRET_KEY` from env, no default; the main address and the addresses that redirect to it |
 | `app/static/scss/` | `@use` modules + `main.scss` entry |
 | `package.json`, `package-lock.json` | lock the Dart Sass version; `npm run build:css` |

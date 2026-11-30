@@ -60,7 +60,7 @@ docker run --rm -p 127.0.0.1:8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL m
     `api.soundcloud.com/tracks/<id>`).
   - `color`: six lowercase hex digits without `#`, used for the player and the mix's tags.
   - `image_url`: add the artwork to `app/static/images/` and point to it.
-  - `tags`: a few lowercase tags. The music page filters by up to two.
+  - `tags`: a few lowercase tags. The mixes page filters by up to two.
 - **Menu order:** entries in `app/templates/nav.html` run from the widest word to the narrowest, so
   the right-aligned menu forms a staircase. A new entry goes where its width fits.
 - The **geo / movies / radio / blog** nav items are disabled on purpose: greyed out and not clickable.
@@ -82,7 +82,8 @@ the policy in `_content_security_policy()`:
   The browser ignores `style="..."` attributes and `<style>` blocks without the nonce.
 - **Scripts** are blocked entirely. A page that needs JavaScript needs a `script-src` entry first.
 - **Images and fonts** load from this site only. **Frames** load from `w.soundcloud.com` only.
-- **Query parameters** never reach the page as free text. `/music` keeps only tags that a mix carries.
+- **Query parameters** never reach the page as free text. `/mixes` keeps only tags that a mix carries. `/music` redirects to `/mixes` with a temporary
+  redirect, which leaves the address free for a music page.
 
 `tests/test_security_headers.py` checks these rules on every page.
 
