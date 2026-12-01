@@ -24,3 +24,6 @@ class Config:
             "www.mhsb.me",
         }
     )
+
+    # The geo project is a separate site. The menu entry "geo" links to it, and /geo redirects to it.
+    GEO_URL = "https://geo.agiantbunny.com"

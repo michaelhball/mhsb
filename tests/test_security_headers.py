@@ -7,7 +7,7 @@ import pytest
 from app import create_app
 from app.config import Config
 
-HTML_PATHS = ["/", "/mixes", "/mixes?tags=house", "/geo", "/work", "/discogs-alert", "/does-not-exist"]
+HTML_PATHS = ["/", "/mixes", "/mixes?tags=house", "/work", "/discogs-alert", "/does-not-exist"]
 
 
 def _csp_directives(response) -> dict[str, str]:

@@ -51,7 +51,7 @@ expect_status / 200
 expect_status /mixes 200
 expect_status "/mixes?tags=house" 200
 expect_status /music 302
-expect_status /geo 200
+expect_status /geo 302
 expect_status /work 200
 expect_status /discogs-alert 200
 expect_status /cv 200

@@ -51,8 +51,8 @@ def discogs_alert() -> str:
 
 
 @bp.get("/geo")
-def geo() -> str:
-    return render_template("geo.html")
+def geo() -> ResponseReturnValue:
+    return redirect(current_app.config["GEO_URL"], code=302)
 
 
 @bp.get("/favicon.ico")

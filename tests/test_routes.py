@@ -79,7 +79,7 @@ def test_nav_has_no_projects_entry(client):
     assert b"projects" not in client.get("/").data
 
 
-@pytest.mark.parametrize("path", ["/", "/mixes", "/work", "/geo", "/discogs-alert"])
+@pytest.mark.parametrize("path", ["/", "/mixes", "/work", "/discogs-alert"])
 def test_browser_tab_title(client, path):
     assert b"<title>a giant bunny</title>" in client.get(path).data
 
@@ -115,14 +115,17 @@ def test_work_page_links_to_linkedin(client):
     assert 'href="https://www.linkedin.com/in/michaelhsball"' in main
 
 
-def test_geo(client):
+def test_geo_address_redirects_to_the_geo_site(client):
     r = client.get("/geo")
-    assert r.status_code == 200
-    assert b"Geo</h1>" in r.data
+    assert r.status_code == 302
+    assert r.headers["Location"] == "https://geo.agiantbunny.com"
 
 
-def test_nav_links_to_geo(client):
-    assert b'href="/geo"' in client.get("/").data
+def test_nav_links_to_the_geo_site(client):
+    html = client.get("/").get_data(as_text=True)
+    entry = re.search(r"<li class='([^']*)'>\s*<a href=\"https://geo\.agiantbunny\.com\"", html)
+    assert entry
+    assert "disabled" not in entry.group(1)
 
 
 def test_cv_is_pdf(client):
