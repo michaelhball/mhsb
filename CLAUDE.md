@@ -54,6 +54,9 @@ docker build -t mhsb:local .               # the production image
   from other origins. A feature that needs one of these extends
   `_content_security_policy()` in `app/__init__.py` and its tests in
   `tests/test_security_headers.py` in the same commit. See DEVELOPMENT.md §6.
+- **Search engines:** a page that should appear in search results goes in
+  `INDEXED_ENDPOINTS` in `app/routes.py`, which feeds `/sitemap.xml` and the
+  canonical link in `base.html`.
 - **Query parameters** are validated against known values before use
   (`_parse_tags` keeps only tags in `TAGS`).
 - **GitHub Actions** are pinned to full commit SHAs with the version in a

@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, redirect, render_template, request, send_from_directory, url_for
+from flask import Blueprint, current_app, redirect, render_template, request, Response, send_from_directory, url_for
 from flask.typing import ResponseReturnValue
 
 from app.music import MIXES, TAGS
@@ -6,6 +6,10 @@ from app.music import MIXES, TAGS
 bp = Blueprint("main", __name__)
 
 MAX_TAGS = 2
+
+# Pages that search engines should list. The sitemap names each one, and each one carries a canonical link
+# (a tag that tells a search engine which address to list the page under).
+INDEXED_ENDPOINTS = ("main.home", "main.mixes", "main.work", "main.discogs_alert")
 
 
 def _parse_tags(raw: str | None) -> list[str]:
@@ -19,6 +23,19 @@ def _parse_tags(raw: str | None) -> list[str]:
         if tag in TAGS and tag not in tags:
             tags.append(tag)
     return tags[:MAX_TAGS]
+
+
+def _main_address(endpoint: str) -> str:
+    """Return the address of a route on the main host, whichever host the request arrived on."""
+    return f"https://{current_app.config['CANONICAL_HOST']}{url_for(endpoint)}"
+
+
+@bp.app_context_processor
+def canonical_url() -> dict[str, str | None]:
+    # base.html writes a canonical link when this value is set. The address leaves out the query string, so
+    # a filtered mixes page points at the full mixes page. Error pages and redirects get no canonical link.
+    endpoint = request.endpoint
+    return {"canonical_url": _main_address(endpoint) if endpoint in INDEXED_ENDPOINTS else None}
 
 
 @bp.get("/")
@@ -53,6 +70,25 @@ def discogs_alert() -> str:
 @bp.get("/geo")
 def geo() -> ResponseReturnValue:
     return redirect(current_app.config["GEO_URL"], code=302)
+
+
+@bp.get("/robots.txt")
+def robots() -> Response:
+    # Search engines may read every page, and this file tells them where the sitemap is.
+    lines = ["User-agent: *", "Allow: /", f"Sitemap: {_main_address('main.sitemap')}"]
+    return Response("\n".join(lines) + "\n", mimetype="text/plain")
+
+
+@bp.get("/sitemap.xml")
+def sitemap() -> Response:
+    urls = "".join(f"  <url><loc>{_main_address(endpoint)}</loc></url>\n" for endpoint in INDEXED_ENDPOINTS)
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls}"
+        "</urlset>\n"
+    )
+    return Response(xml, mimetype="application/xml")
 
 
 @bp.get("/favicon.ico")

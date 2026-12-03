@@ -55,6 +55,8 @@ expect_status /geo 302
 expect_status /work 200
 expect_status /discogs-alert 200
 expect_status /cv 200
+expect_status /robots.txt 200
+expect_status /sitemap.xml 200
 expect_status /thesis 200
 expect_status /favicon.ico 200
 expect_status /static/styles/compiled.css 200

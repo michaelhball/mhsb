@@ -19,7 +19,7 @@ def _csp_directives(response) -> dict[str, str]:
     return directives
 
 
-@pytest.mark.parametrize("path", [*HTML_PATHS, "/cv", "/static/favicon.ico"])
+@pytest.mark.parametrize("path", [*HTML_PATHS, "/cv", "/static/favicon.ico", "/robots.txt", "/sitemap.xml"])
 def test_every_response_carries_the_baseline_headers(client, path):
     headers = client.get(path).headers
     assert headers["X-Content-Type-Options"] == "nosniff"

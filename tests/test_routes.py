@@ -1,4 +1,5 @@
 import re
+from xml.etree import ElementTree
 
 import pytest
 
@@ -152,3 +153,49 @@ def test_post_is_rejected(client):
 
 def test_favicon_is_served_at_the_root(client):
     assert client.get("/favicon.ico").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("path", "address"),
+    [
+        ("/", "https://agiantbunny.com/"),
+        ("/mixes", "https://agiantbunny.com/mixes"),
+        ("/mixes?tags=house", "https://agiantbunny.com/mixes"),
+        ("/work", "https://agiantbunny.com/work"),
+        ("/discogs-alert", "https://agiantbunny.com/discogs-alert"),
+    ],
+)
+def test_pages_carry_a_canonical_link_to_the_main_address(client, path, address):
+    html = client.get(path).get_data(as_text=True)
+    assert re.findall(r'<link rel="canonical" href="([^"]*)">', html) == [address]
+
+
+def test_error_page_carries_no_canonical_link(client):
+    r = client.get("/does-not-exist")
+    assert r.status_code == 404
+    assert b"canonical" not in r.data
+
+
+def test_robots_file_allows_every_page_and_names_the_sitemap(client):
+    r = client.get("/robots.txt")
+    assert r.status_code == 200
+    assert r.mimetype == "text/plain"
+    assert r.get_data(as_text=True) == "User-agent: *\nAllow: /\nSitemap: https://agiantbunny.com/sitemap.xml\n"
+
+
+def test_sitemap_lists_the_four_pages_on_the_main_address(client):
+    r = client.get("/sitemap.xml")
+    assert r.status_code == 200
+    assert r.mimetype == "application/xml"
+    assert re.findall(r"<loc>([^<]*)</loc>", r.get_data(as_text=True)) == [
+        "https://agiantbunny.com/",
+        "https://agiantbunny.com/mixes",
+        "https://agiantbunny.com/work",
+        "https://agiantbunny.com/discogs-alert",
+    ]
+
+
+def test_sitemap_is_well_formed_xml(client):
+    root = ElementTree.fromstring(client.get("/sitemap.xml").data)
+    assert root.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
+    assert len(root) == 4

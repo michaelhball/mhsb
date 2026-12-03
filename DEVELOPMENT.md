@@ -66,6 +66,11 @@ docker run --rm -p 127.0.0.1:8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL m
   - `color`: six lowercase hex digits without `#`, used for the player and the mix's tags.
   - `image_url`: add the artwork to `app/static/images/` and point to it.
   - `tags`: a few lowercase tags. The mixes page filters by up to two.
+- **Search engines:** `INDEXED_ENDPOINTS` in `app/routes.py` names the pages that search engines should
+  list. `/sitemap.xml` lists each one, and each one carries a canonical link (a tag that tells a search
+  engine which address to list the page under) to its address on `agiantbunny.com`. A new page that
+  should appear in search results goes in `INDEXED_ENDPOINTS`. `/robots.txt` allows every page and names
+  the sitemap.
 - **Menu order:** entries in `app/templates/nav.html` run from the widest word to the narrowest, so
   the right-aligned menu forms a staircase. A new entry goes where its width fits.
 - The **movies / blog** nav items are disabled on purpose: greyed out and not clickable. Neither has a route.
