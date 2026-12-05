@@ -59,6 +59,8 @@ expect_status /robots.txt 200
 expect_status /sitemap.xml 200
 expect_status /thesis 200
 expect_status /favicon.ico 200
+expect_status /static/favicon.svg 200
+expect_status /static/apple-touch-icon.png 200
 expect_status /static/styles/compiled.css 200
 expect_status /static/styles/home.css 200
 expect_status /static/images/download.svg 200
@@ -77,6 +79,7 @@ expect_header / Referrer-Policy "strict-origin-when-cross-origin"
 expect_header / Permissions-Policy "camera=()"
 expect_header / Cross-Origin-Opener-Policy "same-origin"
 expect_header /cv Content-Type "application/pdf"
+expect_header /static/favicon.svg Content-Type "image/svg+xml"
 expect_header /does-not-exist Content-Security-Policy "default-src 'none'"
 
 # expect_redirect <other-address> <path>

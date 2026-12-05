@@ -57,6 +57,11 @@ docker run --rm -p 127.0.0.1:8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL m
   darker flecks) in `app/static/images/`. The `paper` mixin in `_vars.scss` applies all three.
   `uv run scripts/make_paper_texture.py` writes the two images; the constants at the top of the script
   set how strong the grain and the flecks are.
+- The site's mark is a bunny's head with one ear standing and one ear folded over at the top edge.
+  `uv run scripts/make_favicon.py` draws it and writes the three icon files in `app/static/`:
+  `favicon.svg` (black, or white when the browser shows a dark theme), `favicon.ico` (black on white,
+  for browsers that cannot show the SVG), and `apple-touch-icon.png` (black on white, for the home
+  screen of Apple devices). `favicon.svg` holds the mark as a single path, so other pages can reuse it.
 
 ## 5. Editing content
 

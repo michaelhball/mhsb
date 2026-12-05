@@ -10,7 +10,10 @@
     {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
 
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/compiled.css') }}">
-    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    {# Browsers that can show the SVG pick it over the ICO, because the ICO link names a single size. #}
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="32x32">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
     {% block head %}{% endblock %}
 </head>
 

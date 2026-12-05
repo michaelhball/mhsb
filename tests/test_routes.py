@@ -155,6 +155,28 @@ def test_favicon_is_served_at_the_root(client):
     assert client.get("/favicon.ico").status_code == 200
 
 
+def test_pages_link_the_three_icons(client):
+    html = client.get("/").get_data(as_text=True)
+    assert '<link rel="icon" href="/static/favicon.ico" sizes="32x32">' in html
+    assert '<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">' in html
+    assert '<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">' in html
+
+
+@pytest.mark.parametrize(
+    ("path", "content_types"),
+    [
+        ("/static/favicon.svg", {"image/svg+xml"}),
+        # Python takes file types from the system's list, which names the ICO type differently on macOS and Linux.
+        ("/static/favicon.ico", {"image/x-icon", "image/vnd.microsoft.icon"}),
+        ("/static/apple-touch-icon.png", {"image/png"}),
+    ],
+)
+def test_icons_are_served_as_images(client, path, content_types):
+    r = client.get(path)
+    assert r.status_code == 200
+    assert r.mimetype in content_types
+
+
 @pytest.mark.parametrize(
     ("path", "address"),
     [
