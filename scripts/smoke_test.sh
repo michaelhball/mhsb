@@ -54,6 +54,7 @@ expect_status /music 302
 expect_status /geo 302
 expect_status /work 200
 expect_status /discogs-alert 200
+expect_status /pods 200
 expect_status /cv 200
 expect_status /robots.txt 200
 expect_status /sitemap.xml 200
@@ -64,6 +65,7 @@ expect_status /static/apple-touch-icon.png 200
 expect_status /static/styles/compiled.css 200
 expect_status /static/styles/home.css 200
 expect_status /static/images/download.svg 200
+expect_status /static/images/bunnypod-icon.svg 200
 expect_status /static/images/paper-grain.png 200
 expect_status /static/images/paper-flecks.png 200
 expect_status /static/fonts/Raleway-Bold.ttf 200

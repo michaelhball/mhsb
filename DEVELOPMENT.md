@@ -85,6 +85,9 @@ docker run --rm -p 127.0.0.1:8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL m
   the discogs_alert project. `.project .screenshots` styles a list of `<figure>` elements for screenshots;
   the image files go in `app/static/images/` because the Content-Security-Policy allows images from
   this site only.
+- The **pods** page (`app/templates/pods.html`, styles in `_project.scss`) describes bunnypod, a podcast
+  player for Android. It links to the GitHub repository and its latest release, whose APK installs the
+  app. A Google Play link joins them once the app is published there.
 - The **work** page (`app/templates/work.html`) lists the CV, the thesis and the published paper.
 
 ## 6. Security rules for new pages

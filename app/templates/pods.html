@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class='page-section project-section'>
+
+    <h1 class='page-title'>bunnypod</h1>
+    <div class='page-line'></div>
+
+    <div class='project'>
+
+        <div class='project-header'>
+            <img class='project-icon' src="{{ url_for('static', filename='images/bunnypod-icon.svg') }}" width="96"
+                height="96" alt="bunnypod's icon: white bunny ears over a pair of headphones">
+            <p class='lead'>An ad-free podcast player for Android.</p>
+        </div>
+
+        <p>bunnypod plays podcasts and does nothing else. It has no account, no ads, no analytics, and no social
+            features. Your subscriptions, your listening progress, and your downloads stay on your phone.</p>
+
+        <p>bunnypod is still in testing and is not on Google Play yet. Until it is, the source code and every
+            release are on GitHub. Each release includes an APK that installs on Android 8 and later.</p>
+
+        <ul class='project-links'>
+            <li><a href="https://github.com/michaelhball/bunny-pod" target="_blank"
+                    rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://github.com/michaelhball/bunny-pod/releases/latest" target="_blank"
+                    rel="noopener noreferrer">Latest release</a></li>
+        </ul>
+
+        <h2>What it does</h2>
+
+        <ul class='features'>
+            <li>Finds podcasts in Apple's podcast directory and subscribes to them.</li>
+            <li>Shows the newest episodes from all your subscriptions in one list.</li>
+            <li>Plays in the background, with controls in the notification.</li>
+            <li>Downloads episodes for listening without an internet connection.</li>
+            <li>Remembers where you stopped in every episode.</li>
+            <li>Shows its text in your phone's language: English or one of 35 others.</li>
+        </ul>
+
+        <h2>Privacy</h2>
+
+        <p>bunnypod has no server of its own. The app contacts Apple's podcast directory when you search, and each
+            podcast's own servers when you browse or play a show. If the app crashes, it sends a crash report to
+            Google Firebase Crashlytics; the report carries no name, subscriptions, or listening history. The
+            <a href="https://github.com/michaelhball/bunny-pod/blob/main/PRIVACY.md" target="_blank"
+                rel="noopener noreferrer">privacy policy</a> gives the details.</p>
+
+        <h2>Built with</h2>
+
+        <p>bunnypod is written in Kotlin with Jetpack Compose. It plays audio with Media3, keeps its data in a Room
+            database on the phone, and runs background work with WorkManager.</p>
+
+    </div>
+
+</section>
+
+{% endblock %}

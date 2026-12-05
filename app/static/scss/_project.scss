@@ -12,6 +12,18 @@
     font-weight: bold;
 }
 
+// An app's icon beside the lead sentence, with corners rounded the way a phone shows the icon.
+.project-header {
+    align-items: center;
+    display: flex;
+    gap: 20px;
+}
+
+.project-icon {
+    border-radius: 22%;
+    flex: none;
+}
+
 .project h2 {
     font-family: RalewaySemiBold;
     font-size: 24px;
@@ -37,11 +49,13 @@
     padding: 0;
 }
 
-.project ol {
+.project ol,
+.project .features {
     padding-left: 24px;
 }
 
-.project ol li {
+.project ol li,
+.project .features li {
     margin-bottom: 8px;
 }
 

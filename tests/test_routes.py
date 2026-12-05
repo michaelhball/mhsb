@@ -3,6 +3,8 @@ from xml.etree import ElementTree
 
 import pytest
 
+from app.routes import INDEXED_ENDPOINTS
+
 
 def test_home(client):
     r = client.get("/")
@@ -80,7 +82,7 @@ def test_nav_has_no_projects_entry(client):
     assert b"projects" not in client.get("/").data
 
 
-@pytest.mark.parametrize("path", ["/", "/mixes", "/work", "/discogs-alert"])
+@pytest.mark.parametrize("path", ["/", "/mixes", "/work", "/discogs-alert", "/pods"])
 def test_browser_tab_title(client, path):
     assert b"<title>a giant bunny</title>" in client.get(path).data
 
@@ -95,6 +97,21 @@ def test_discogs_alert_page_links_to_the_repository(client):
 
 def test_nav_links_to_discogs_alert(client):
     assert b'href="/discogs-alert"' in client.get("/").data
+
+
+def test_pods_page_links_to_the_repository_and_its_latest_release(client):
+    r = client.get("/pods")
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert "bunnypod</h1>" in html
+    assert 'href="https://github.com/michaelhball/bunny-pod"' in html
+    assert 'href="https://github.com/michaelhball/bunny-pod/releases/latest"' in html
+    assert 'src="/static/images/bunnypod-icon.svg"' in html
+
+
+def test_nav_links_to_pods(client):
+    nav = client.get("/").get_data(as_text=True).split("</nav>")[0]
+    assert '<a href="/pods" class="nav-link">' in nav
 
 
 def test_old_music_address_redirects_to_mixes(client):
@@ -185,6 +202,7 @@ def test_icons_are_served_as_images(client, path, content_types):
         ("/mixes?tags=house", "https://agiantbunny.com/mixes"),
         ("/work", "https://agiantbunny.com/work"),
         ("/discogs-alert", "https://agiantbunny.com/discogs-alert"),
+        ("/pods", "https://agiantbunny.com/pods"),
     ],
 )
 def test_pages_carry_a_canonical_link_to_the_main_address(client, path, address):
@@ -205,7 +223,7 @@ def test_robots_file_allows_every_page_and_names_the_sitemap(client):
     assert r.get_data(as_text=True) == "User-agent: *\nAllow: /\nSitemap: https://agiantbunny.com/sitemap.xml\n"
 
 
-def test_sitemap_lists_the_four_pages_on_the_main_address(client):
+def test_sitemap_lists_the_indexed_pages_on_the_main_address(client):
     r = client.get("/sitemap.xml")
     assert r.status_code == 200
     assert r.mimetype == "application/xml"
@@ -214,10 +232,11 @@ def test_sitemap_lists_the_four_pages_on_the_main_address(client):
         "https://agiantbunny.com/mixes",
         "https://agiantbunny.com/work",
         "https://agiantbunny.com/discogs-alert",
+        "https://agiantbunny.com/pods",
     ]
 
 
 def test_sitemap_is_well_formed_xml(client):
     root = ElementTree.fromstring(client.get("/sitemap.xml").data)
     assert root.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
-    assert len(root) == 4
+    assert len(root) == len(INDEXED_ENDPOINTS)
