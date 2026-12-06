@@ -15,7 +15,7 @@ HTML_PATHS = [
     "/discogs-alert",
     "/pods",
     "/pods/privacy",
-    "/does-not-exist",
+    "/lost",
 ]
 
 

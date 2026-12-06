@@ -1,4 +1,16 @@
-from flask import Blueprint, current_app, redirect, render_template, request, Response, send_from_directory, url_for
+from typing import NoReturn
+
+from flask import (
+    abort,
+    Blueprint,
+    current_app,
+    redirect,
+    render_template,
+    request,
+    Response,
+    send_from_directory,
+    url_for,
+)
 from flask.typing import ResponseReturnValue
 
 from app.music import MIXES, TAGS
@@ -80,6 +92,13 @@ def pods_privacy() -> str:
 @bp.get("/geo")
 def geo() -> ResponseReturnValue:
     return redirect(current_app.config["GEO_URL"], code=302)
+
+
+@bp.get("/lost")
+def lost() -> NoReturn:
+    # An address to share the 404 page under. Every unknown address shows the same page; this route keeps "lost"
+    # from ever becoming a real page. The status stays 404, so search engines do not list the address.
+    abort(404)
 
 
 @bp.get("/robots.txt")

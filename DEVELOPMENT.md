@@ -96,6 +96,8 @@ docker run --rm -p 127.0.0.1:8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL m
   HTML to `app/templates/pods_privacy_policy.html`. Never edit that file by hand.
 - **Tab titles:** a page sets its browser tab title with `{% block title %}` and falls back to
   "a giant bunny".
+- **Error pages:** every unknown address shows the 404 page. `/lost` shows it on purpose, as an address
+  to share it under, and keeps the status 404 so search engines do not list it.
 - The **work** page (`app/templates/work.html`) lists the CV, the thesis and the published paper.
 
 ## 6. Security rules for new pages

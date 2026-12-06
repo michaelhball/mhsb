@@ -70,7 +70,8 @@ expect_status /static/images/bunnypod-icon.svg 200
 expect_status /static/images/paper-grain.png 200
 expect_status /static/images/paper-flecks.png 200
 expect_status /static/fonts/Raleway-Bold.ttf 200
-expect_status /does-not-exist 404
+expect_status /lost 404
+expect_status /no-such-page 404
 
 expect_header / Content-Security-Policy "default-src 'none'"
 expect_header / Content-Security-Policy "frame-ancestors 'none'"
@@ -83,7 +84,7 @@ expect_header / Permissions-Policy "camera=()"
 expect_header / Cross-Origin-Opener-Policy "same-origin"
 expect_header /cv Content-Type "application/pdf"
 expect_header /static/favicon.svg Content-Type "image/svg+xml"
-expect_header /does-not-exist Content-Security-Policy "default-src 'none'"
+expect_header /lost Content-Security-Policy "default-src 'none'"
 
 # expect_redirect <other-address> <path>
 expect_redirect() {

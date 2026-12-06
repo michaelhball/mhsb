@@ -91,7 +91,7 @@ def test_nav_has_no_projects_entry(client):
         ("/discogs-alert", "discogs alert"),
         ("/pods", "bunnypod"),
         ("/pods/privacy", "bunnypod privacy policy"),
-        ("/does-not-exist", "a giant bunny"),
+        ("/lost", "a giant bunny"),
     ],
 )
 def test_browser_tab_title(client, path, title):
@@ -183,13 +183,19 @@ def test_thesis_is_pdf(client):
 
 
 def test_unknown_path_renders_branded_404(client):
-    r = client.get("/does-not-exist")
+    r = client.get("/no-such-page")
     assert r.status_code == 404
     assert b"Head home" in r.data
 
 
+def test_lost_shows_the_404_page_with_its_status(client):
+    r = client.get("/lost")
+    assert r.status_code == 404
+    assert b"This page doesn't exist." in r.data
+
+
 def test_404_page_shows_the_mark(client):
-    html = client.get("/does-not-exist").get_data(as_text=True)
+    html = client.get("/lost").get_data(as_text=True)
     assert re.search(r'<svg class="mark" [^>]*aria-hidden="true"[^>]*><path fill-rule="evenodd" d="M', html)
 
 
@@ -256,7 +262,7 @@ def test_pages_carry_a_canonical_link_to_the_main_address(client, path, address)
 
 
 def test_error_page_carries_no_canonical_link(client):
-    r = client.get("/does-not-exist")
+    r = client.get("/lost")
     assert r.status_code == 404
     assert b"canonical" not in r.data
 
