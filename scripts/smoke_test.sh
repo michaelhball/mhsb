@@ -55,6 +55,7 @@ expect_status /geo 302
 expect_status /work 200
 expect_status /discogs-alert 200
 expect_status /pods 200
+expect_status /pods/privacy 200
 expect_status /cv 200
 expect_status /robots.txt 200
 expect_status /sitemap.xml 200

@@ -9,7 +9,7 @@ MAX_TAGS = 2
 
 # Pages that search engines should list. The sitemap names each one, and each one carries a canonical link
 # (a tag that tells a search engine which address to list the page under).
-INDEXED_ENDPOINTS = ("main.home", "main.mixes", "main.work", "main.discogs_alert", "main.pods")
+INDEXED_ENDPOINTS = ("main.home", "main.mixes", "main.work", "main.discogs_alert", "main.pods", "main.pods_privacy")
 
 
 def _parse_tags(raw: str | None) -> list[str]:
@@ -70,6 +70,11 @@ def discogs_alert() -> str:
 @bp.get("/pods")
 def pods() -> str:
     return render_template("pods.html")
+
+
+@bp.get("/pods/privacy")
+def pods_privacy() -> str:
+    return render_template("pods_privacy.html")
 
 
 @bp.get("/geo")

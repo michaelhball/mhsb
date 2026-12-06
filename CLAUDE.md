@@ -38,7 +38,8 @@ docker build -t mhsb:local .               # the production image
 | `package.json`, `package-lock.json` | lock the Dart Sass version; `npm run build:css` |
 | `Dockerfile`, `gunicorn.conf.py` | production image (multi-stage, runs as a non-root user) and server settings |
 | `scripts/smoke_test.sh` | status and header checks; CI runs it against the container and the live site |
-| `scripts/make_favicon.py` | draws the site's mark (a bunny's head, one ear standing, one folded) and writes the icon files in `app/static/` |
+| `scripts/make_favicon.py` | draws the site's mark (a bunny's head, one ear standing, one folded) and writes the icon files in `app/static/` and the inline `app/templates/mark.svg` |
+| `scripts/copy_bunnypod_privacy.py` | copies bunnypod's `PRIVACY.md` from GitHub into `app/templates/pods_privacy_policy.html` (generated; never edit by hand) |
 | `scripts/setup_infra.sh` | creates or repairs every Google Cloud resource; documents who may do what |
 | `.github/workflows/ci.yml` | jobs `check`, `image`, `deploy` (deploy on `main` only, plus a weekly rebuild) |
 | `.github/dependabot.yml` | weekly grouped update PRs for uv, Actions, Docker, npm, pre-commit |

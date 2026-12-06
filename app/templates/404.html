@@ -2,7 +2,11 @@
 
 {% block content %}
 <section class="error-section">
-    <h1 class="page-title">404</h1>
+    <div class="error-heading">
+        <h1 class="page-title">404</h1>
+        {% include 'mark.svg' %}
+    </div>
+    <div class="page-line"></div>
     <p class="intro-text">This page doesn't exist. <a href="/">Head home</a>.</p>
 </section>
 {% endblock %}

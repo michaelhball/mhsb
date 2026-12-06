@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>a giant bunny</title>
+    <title>{% block title %}a giant bunny{% endblock %}</title>
     {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
 
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/compiled.css') }}">

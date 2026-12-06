@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}bunnypod privacy policy{% endblock %}
+
+{% block content %}
+
+<section class='page-section project-section'>
+
+    <h1 class='page-title'>bunnypod privacy policy</h1>
+    <div class='page-line'></div>
+
+    {# scripts/copy_bunnypod_privacy.py writes the policy from PRIVACY.md in the bunnypod repository. #}
+    <div class='project policy'>
+        {% include 'pods_privacy_policy.html' %}
+    </div>
+
+</section>
+
+{% endblock %}

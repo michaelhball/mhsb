@@ -61,7 +61,9 @@ docker run --rm -p 127.0.0.1:8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL m
   `uv run scripts/make_favicon.py` draws it and writes the three icon files in `app/static/`:
   `favicon.svg` (black, or white when the browser shows a dark theme), `favicon.ico` (black on white,
   for browsers that cannot show the SVG), and `apple-touch-icon.png` (black on white, for the home
-  screen of Apple devices). `favicon.svg` holds the mark as a single path, so other pages can reuse it.
+  screen of Apple devices). The script also writes `app/templates/mark.svg`, the mark as an inline SVG
+  in the colour of the text around it. A page shows it with `{% include 'mark.svg' %}` and sizes it
+  through the class `mark`; the 404 page does this.
 
 ## 5. Editing content
 
@@ -87,7 +89,13 @@ docker run --rm -p 127.0.0.1:8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL m
   this site only.
 - The **pods** page (`app/templates/pods.html`, styles in `_project.scss`) describes bunnypod, a podcast
   player for Android. It links to the GitHub repository and its latest release, whose APK installs the
-  app. A Google Play link joins them once the app is published there.
+  app. A Google Play link joins them once the app is public there.
+- The **bunnypod privacy policy** at `/pods/privacy` is a copy of `PRIVACY.md` in the bunnypod
+  repository, which Google Play links to. Change the policy there, then run
+  `uv run scripts/copy_bunnypod_privacy.py`: the script reads `PRIVACY.md` from GitHub and writes it as
+  HTML to `app/templates/pods_privacy_policy.html`. Never edit that file by hand.
+- **Tab titles:** a page sets its browser tab title with `{% block title %}` and falls back to
+  "a giant bunny".
 - The **work** page (`app/templates/work.html`) lists the CV, the thesis and the published paper.
 
 ## 6. Security rules for new pages

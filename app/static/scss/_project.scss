@@ -59,6 +59,28 @@
     margin-bottom: 8px;
 }
 
+// A policy converted from markdown: plain lists, and a table of who receives which request.
+.policy ul {
+    padding-left: 24px;
+}
+
+.policy li {
+    margin-bottom: 8px;
+}
+
+.policy table {
+    border-collapse: collapse;
+    margin: 16px 0;
+}
+
+.policy th,
+.policy td {
+    border-bottom: 1px solid #cccccc;
+    padding: 8px 16px 8px 0;
+    text-align: left;
+    vertical-align: top;
+}
+
 .project .code {
     background: rgba(0, 0, 0, 0.05);
     border-left: 4px solid $purple;

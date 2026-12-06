@@ -58,3 +58,22 @@ p.intro-text {
     margin-left: 5%;
     width: 90%;
 }
+
+// The error page's code with the site's mark beside it. Both stand on the page line, so the bunny's head
+// rises from the line the way it rises from the bottom edge of the icon.
+.error-heading {
+    align-items: flex-end;
+    display: flex;
+    gap: 20px;
+    margin-left: 5%;
+}
+
+.error-heading h1.page-title {
+    margin-left: 0;
+}
+
+.error-heading .mark {
+    display: block;
+    height: 64px;
+    width: 64px;
+}

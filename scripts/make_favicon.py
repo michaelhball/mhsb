@@ -15,8 +15,9 @@ separate the ears from the ring and the folded tip from the ear under it.
     app/static/favicon.svg           the mark in black, or in white when the browser shows a dark theme
     app/static/favicon.ico           black on white at 16, 32, and 48 pixels, for browsers that cannot show the SVG
     app/static/apple-touch-icon.png  black on white at 180 pixels, for the home screen of Apple devices
+    app/templates/mark.svg           the mark as an inline SVG for pages, in the colour of the text around it
 
-The SVG holds the mark as a single path, so other pages can reuse it.
+A page shows the mark with {% include 'mark.svg' %} and sets its size on the class `mark`.
 """
 
 import math
@@ -28,6 +29,7 @@ from shapely.geometry import box, Polygon
 from shapely.geometry.base import BaseGeometry
 
 STATIC = Path(__file__).resolve().parent.parent / "app" / "static"
+TEMPLATES = Path(__file__).resolve().parent.parent / "app" / "templates"
 
 HEAD_CENTRE = (45, 111)  # below the bottom edge, so only the top of the ring shows
 HEAD_RADII = (41, 33)  # across and down, before the tilt
@@ -167,13 +169,24 @@ def polygons(shape: BaseGeometry) -> list[Polygon]:
     return list(getattr(shape, "geoms", [shape]))
 
 
-def svg(shape: BaseGeometry) -> str:
+def path_data(shape: BaseGeometry) -> str:
     rings = [ring for polygon in polygons(shape) for ring in (polygon.exterior, *polygon.interiors)]
-    d = "".join("M" + " ".join(f"{x:.2f},{y:.2f}" for x, y in ring.coords[:-1]) + "Z" for ring in rings)
+    return "".join("M" + " ".join(f"{x:.2f},{y:.2f}" for x, y in ring.coords[:-1]) + "Z" for ring in rings)
+
+
+def svg(shape: BaseGeometry) -> str:
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
         "<style>path{fill:#000}@media (prefers-color-scheme:dark){path{fill:#fff}}</style>"
-        f'<path fill-rule="evenodd" d="{d}"/></svg>\n'
+        f'<path fill-rule="evenodd" d="{path_data(shape)}"/></svg>\n'
+    )
+
+
+def inline_svg(shape: BaseGeometry) -> str:
+    # Screen readers skip the mark, because the text beside it says what the page is.
+    return (
+        '<svg class="mark" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true" focusable="false">'
+        f'<path fill-rule="evenodd" d="{path_data(shape)}"/></svg>\n'
     )
 
 
@@ -200,8 +213,14 @@ def main() -> None:
         STATIC / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)], append_images=[icons[16], icons[32]]
     )
     raster(shape, 180).save(STATIC / "apple-touch-icon.png", optimize=True)
-    for name in ("favicon.svg", "favicon.ico", "apple-touch-icon.png"):
-        print(f"wrote app/static/{name} ({(STATIC / name).stat().st_size} bytes)")
+    (TEMPLATES / "mark.svg").write_text(inline_svg(shape))
+    for path in (
+        STATIC / "favicon.svg",
+        STATIC / "favicon.ico",
+        STATIC / "apple-touch-icon.png",
+        TEMPLATES / "mark.svg",
+    ):
+        print(f"wrote {path.relative_to(STATIC.parent.parent)} ({path.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

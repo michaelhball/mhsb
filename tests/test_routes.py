@@ -82,9 +82,20 @@ def test_nav_has_no_projects_entry(client):
     assert b"projects" not in client.get("/").data
 
 
-@pytest.mark.parametrize("path", ["/", "/mixes", "/work", "/discogs-alert", "/pods"])
-def test_browser_tab_title(client, path):
-    assert b"<title>a giant bunny</title>" in client.get(path).data
+@pytest.mark.parametrize(
+    ("path", "title"),
+    [
+        ("/", "a giant bunny"),
+        ("/mixes", "a giant bunny"),
+        ("/work", "a giant bunny"),
+        ("/discogs-alert", "discogs alert"),
+        ("/pods", "bunnypod"),
+        ("/pods/privacy", "bunnypod privacy policy"),
+        ("/does-not-exist", "a giant bunny"),
+    ],
+)
+def test_browser_tab_title(client, path, title):
+    assert re.findall(r"<title>([^<]*)</title>", client.get(path).get_data(as_text=True)) == [title]
 
 
 def test_discogs_alert_page_links_to_the_repository(client):
@@ -107,6 +118,19 @@ def test_pods_page_links_to_the_repository_and_its_latest_release(client):
     assert 'href="https://github.com/michaelhball/bunny-pod"' in html
     assert 'href="https://github.com/michaelhball/bunny-pod/releases/latest"' in html
     assert 'src="/static/images/bunnypod-icon.svg"' in html
+    assert '<a href="/pods/privacy">privacy policy</a>' in html
+
+
+def test_pods_privacy_page_shows_the_policy(client):
+    r = client.get("/pods/privacy")
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert "bunnypod privacy policy</h1>" in html
+    assert "<p>Effective " in html
+    assert "<h2>Crash reports</h2>" in html
+    assert "<th>Who receives the request</th>" in html  # the markdown table became an HTML table
+    assert "Privacy Policy" not in html  # the page heading replaces the policy's own title
+    assert "{%" not in html
 
 
 def test_nav_links_to_pods(client):
@@ -164,6 +188,11 @@ def test_unknown_path_renders_branded_404(client):
     assert b"Head home" in r.data
 
 
+def test_404_page_shows_the_mark(client):
+    html = client.get("/does-not-exist").get_data(as_text=True)
+    assert re.search(r'<svg class="mark" [^>]*aria-hidden="true"[^>]*><path fill-rule="evenodd" d="M', html)
+
+
 def test_post_is_rejected(client):
     assert client.post("/").status_code == 405
 
@@ -203,6 +232,7 @@ def test_icons_are_served_as_images(client, path, content_types):
         ("/work", "https://agiantbunny.com/work"),
         ("/discogs-alert", "https://agiantbunny.com/discogs-alert"),
         ("/pods", "https://agiantbunny.com/pods"),
+        ("/pods/privacy", "https://agiantbunny.com/pods/privacy"),
     ],
 )
 def test_pages_carry_a_canonical_link_to_the_main_address(client, path, address):
@@ -233,6 +263,7 @@ def test_sitemap_lists_the_indexed_pages_on_the_main_address(client):
         "https://agiantbunny.com/work",
         "https://agiantbunny.com/discogs-alert",
         "https://agiantbunny.com/pods",
+        "https://agiantbunny.com/pods/privacy",
     ]
 
 

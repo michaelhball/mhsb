@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %}bunnypod{% endblock %}
+
 {% block content %}
 
 <section class='page-section project-section'>
@@ -18,8 +20,8 @@
         <p>bunnypod plays podcasts and does nothing else. It has no account, no ads, no analytics, and no social
             features. Your subscriptions, your listening progress, and your downloads stay on your phone.</p>
 
-        <p>bunnypod is still in testing and is not on Google Play yet. Until it is, the source code and every
-            release are on GitHub. Each release includes an APK that installs on Android 8 and later.</p>
+        <p>bunnypod is in private testing on Google Play and is not public yet. Until it is, the source code and
+            every release are on GitHub. Each release includes an APK that installs on Android 8 and later.</p>
 
         <ul class='project-links'>
             <li><a href="https://github.com/michaelhball/bunny-pod" target="_blank"
@@ -44,8 +46,7 @@
         <p>bunnypod has no server of its own. The app contacts Apple's podcast directory when you search, and each
             podcast's own servers when you browse or play a show. If the app crashes, it sends a crash report to
             Google Firebase Crashlytics; the report carries no name, subscriptions, or listening history. The
-            <a href="https://github.com/michaelhball/bunny-pod/blob/main/PRIVACY.md" target="_blank"
-                rel="noopener noreferrer">privacy policy</a> gives the details.</p>
+            <a href="{{ url_for('main.pods_privacy') }}">privacy policy</a> gives the details.</p>
 
         <h2>Built with</h2>
 
