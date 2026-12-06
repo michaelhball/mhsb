@@ -193,6 +193,21 @@ def test_404_page_shows_the_mark(client):
     assert re.search(r'<svg class="mark" [^>]*aria-hidden="true"[^>]*><path fill-rule="evenodd" d="M', html)
 
 
+def test_server_error_renders_branded_500_with_the_mark(app):
+    # Tests let errors reach pytest by default; turning that off makes the app answer with its 500 page.
+    app.config["PROPAGATE_EXCEPTIONS"] = False
+
+    @app.get("/fail")
+    def fail():
+        raise RuntimeError("a deliberate failure")
+
+    r = app.test_client().get("/fail")
+    assert r.status_code == 500
+    html = r.get_data(as_text=True)
+    assert "Something went wrong on my end" in html
+    assert '<svg class="mark"' in html
+
+
 def test_post_is_rejected(client):
     assert client.post("/").status_code == 405
 
