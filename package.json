@@ -7,6 +7,6 @@
     "watch:css": "sass --watch --no-source-map app/static/scss/main.scss:app/static/styles/compiled.css"
   },
   "devDependencies": {
-    "sass": "1.108.2"
+    "sass": "1.109.0"
   }
 }
