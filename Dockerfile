@@ -10,7 +10,7 @@ COPY app/static/scss ./app/static/scss
 RUN mkdir -p app/static/styles && npm run --silent build:css
 
 # Stage "uv" holds the uv binary under a FROM line, where Dependabot keeps the version current.
-FROM ghcr.io/astral-sh/uv:0.13 AS uv
+FROM ghcr.io/astral-sh/uv:0.14 AS uv
 
 # Stage "deps" installs the locked runtime dependencies into /app/.venv. uv stays in this stage.
 FROM python:3.15-slim-trixie AS deps
